@@ -92,10 +92,30 @@
   .op-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
   .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 10px; }
   .bar > i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+  .rline.boat { border-top-style: dashed; }
+  .rline.air { border-top-style: dotted; }
+  .mk { width: 28px; height: 28px; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 1px 4px rgba(0,0,0,.45); border: 2px solid; }
+  .mk svg { width: 16px; height: 16px; }
+  .legend { background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 6px 9px; font-size: 12px; box-shadow: 0 1px 6px rgba(0,0,0,.3); cursor: pointer; }
+  .legend .row { display: flex; align-items: center; gap: 7px; padding: 1px 0; }
+  .legend .ttl { font-weight: 600; }
+  .legend.min .row { display: none; }
+  #drawerHandle, #scrim { display: none; }
   @media (max-width: 760px) {
-    main { grid-template-columns: 1fr; grid-template-rows: 52vh 1fr; }
-    aside { order: 2; border-right: 0; border-top: 1px solid var(--line); }
-    #map { order: 1; }
+    main { display: block; position: relative; overflow: hidden; }
+    #map { position: absolute; inset: 0; height: auto; }
+    aside { position: absolute; top: 0; right: 0; bottom: 0; width: min(86vw, 400px); z-index: 1200; border-right: 0; border-left: 1px solid var(--line);
+      box-shadow: -6px 0 20px rgba(0,0,0,.3); transform: translateX(100%); transition: transform .25s ease; }
+    main.open aside { transform: none; }
+    #scrim { display: block; position: absolute; inset: 0; z-index: 1100; background: rgba(0,0,0,.16); opacity: 0; pointer-events: none; transition: opacity .25s; }
+    main.open #scrim { opacity: 1; pointer-events: auto; }
+    #drawerHandle { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; position: absolute; top: 50%; right: 0; transform: translateY(-50%); z-index: 1300;
+      width: 40px; height: 136px; padding: 0; border: 1px solid var(--line); border-right: 0; border-radius: 14px 0 0 14px; background: var(--panel); color: var(--ink);
+      box-shadow: -3px 0 12px rgba(0,0,0,.3); cursor: pointer; transition: right .25s ease; }
+    #drawerHandle .lbl { writing-mode: vertical-rl; white-space: nowrap; font-size: 12px; font-weight: 600; letter-spacing: .03em; }
+    #drawerHandle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.5; transition: transform .25s; }
+    main.open #drawerHandle { right: min(86vw, 400px); }
+    main.open #drawerHandle svg { transform: rotate(180deg); }
   }
 </style>
 </head>
@@ -107,7 +127,7 @@
   <button class="btn" id="offlineBtn" type="button">Offline maps</button>
 </header>
 <main>
-  <aside>
+  <aside id="drawer">
     <div class="controls">
       <div class="tabs" role="tablist">
         <button class="tab" role="tab" id="tabPlaces" aria-selected="true" type="button">Places</button>
@@ -123,6 +143,11 @@
     <div id="list"></div>
   </aside>
   <div id="map"></div>
+  <div id="scrim"></div>
+  <button id="drawerHandle" type="button" aria-expanded="false" aria-controls="drawer" aria-label="Show or hide places and routes">
+    <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+    <span class="lbl">Places &amp; routes</span>
+  </button>
 </main>
 
 <div id="offlinePanel" hidden>
@@ -158,7 +183,13 @@
 (function () {
   "use strict";
   var COLORS = { sight: "#c2410c", beach: "#0b6e8f", nature: "#2f7d32", food: "#b45309", transport: "#5b5f97", suggested: "#8a8f94" };
-  var ROUTE_COLORS = { car: "#0b6e8f", foot: "#d9480f" };
+  var ROUTE_COLORS = { car: "#0b6e8f", foot: "#d9480f", boat: "#1d4ed8", air: "#7c3aed" };
+  var ROUTE_DASH = { car: null, foot: "1 8", boat: "10 7", air: "2 7" };
+  var MODE_TEXT = { car: "by car", foot: "on foot", boat: "by boat", air: "by plane" };
+  var ICON_SVG = {
+    air: '<svg viewBox="0 0 24 24" fill="#7c3aed"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>',
+    boat: '<svg viewBox="0 0 24 24" fill="#1d4ed8"><path d="M20 21c-1.39 0-2.78-.47-4-1.32-2.44 1.71-5.56 1.71-8 0C6.78 20.53 5.39 21 4 21H2v2h2c1.38 0 2.74-.35 4-.99 2.52 1.29 5.48 1.29 8 0 1.26.65 2.62.99 4 .99h2v-2h-2zM3.95 19H4c1.6 0 3.02-.88 4-2 .98 1.12 2.4 2 4 2s3.02-.88 4-2c.98 1.12 2.4 2 4 2h.05l1.89-6.68c.08-.26.06-.54-.06-.78s-.34-.42-.6-.5L20 10.62V6c0-1.1-.9-2-2-2h-3V1H9v3H6c-1.1 0-2 .9-2 2v4.62l-1.29.42c-.26.08-.48.26-.6.5s-.14.52-.05.78L3.95 19zM6 6h12v3.97L12 8 6 9.97V6z"/></svg>'
+  };
   var REGION_ORDER = ["Cebu", "Bohol", "Siargao", "El Nido", "Coron", "Manila", "Tagaytay"];
   var TILE_CACHE = "ph-tiles-v1";
   var pins = window.PINS.filter(function (p) { return p.lat != null && p.lon != null; });
@@ -180,12 +211,12 @@
   function toast(msg) { var el = $("toast"); el.textContent = msg; el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.hidden = true; }, 5500); }
 
   /* ---------- map ---------- */
-  var APP_VERSION = "2026-12-27b";
+  var APP_VERSION = "2026-12-27d";
   var themePref = "auto";
   try { themePref = localStorage.getItem("ph-theme") || "auto"; } catch (e) {}
   var dark = themePref === "dark" || (themePref === "auto" && !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches));
   var map = L.map("map", { zoomControl: true, zoomSnap: 0.5, maxZoom: 18 }).setView([11.5, 122.5], 6);
-  map.getContainer().style.background = dark ? "#0f1d24" : "#cfe6ef";
+  map.getContainer().style.background = dark ? "#31353f" : "#80deea";   // same as the street map's water, so region edges blend
   window.phMap = map;   // handy for debugging in the browser console
 
   // Always-available outline of the Philippines (bundled, tiny). It sits in a pane below the
@@ -193,7 +224,7 @@
   map.createPane("outline").style.zIndex = 150;
   var outline = L.geoJSON(window.PH_GEO, {
     pane: "outline", interactive: false,
-    style: { color: dark ? "#3b5663" : "#9aa9a0", weight: 0.6, fillColor: dark ? "#22343d" : "#f1efe6", fillOpacity: 1 }
+    style: { color: dark ? "#3d3d3d" : "#c9c5bd", weight: 0.6, fillColor: dark ? "#1f1f1f" : "#e2dfda", fillOpacity: 1 }
   }).addTo(map);
 
   /* ---------- street maps: chunked PMTiles read from cache or network ---------- */
@@ -309,11 +340,34 @@
       if (!show && !sel) return;
       if (sel) L.polyline(r.line, { color: "#fff", weight: 9, opacity: .9, interactive: false }).addTo(routeLayer);
       var ln = L.polyline(r.line, {
-        color: ROUTE_COLORS[r.mode], weight: sel ? 6 : 3.5, opacity: sel ? 1 : .65,
-        dashArray: r.mode === "foot" ? "1 8" : null, lineCap: "round"
+        color: ROUTE_COLORS[r.mode], weight: sel ? 6 : (r.mode === "air" ? 3 : 3.5), opacity: sel ? 1 : .7,
+        dashArray: ROUTE_DASH[r.mode], lineCap: "round"
       }).addTo(routeLayer);
       ln.on("click", function () { selectRoute(r.id, true); });
+      if (r.mode === "boat" || r.mode === "air") addModeIcon(r);
     });
+  }
+
+  // A plane or boat badge on boat and flight lines, turned to face the direction of travel.
+  function bearing(a, b) {
+    var rad = Math.PI / 180, dLon = (b[1] - a[1]) * rad, la = a[0] * rad, lb = b[0] * rad;
+    var y = Math.sin(dLon) * Math.cos(lb), x = Math.cos(la) * Math.sin(lb) - Math.sin(la) * Math.cos(lb) * Math.cos(dLon);
+    return (Math.atan2(y, x) / rad + 360) % 360;
+  }
+  function addModeIcon(r) {
+    var n = r.line.length, loop = r.stops[0] === r.stops[r.stops.length - 1];
+    var i = Math.max(1, Math.min(n - 2, Math.round(n * (r.mode === "air" ? 0.55 : loop ? 0.2 : 0.5))));
+    var rot = r.mode === "air" ? bearing(r.line[i - 1], r.line[i + 1]) : 0;
+    var html = '<div class="mk" style="border-color:' + ROUTE_COLORS[r.mode] + '"><div style="transform:rotate(' + rot + 'deg);display:grid">' + ICON_SVG[r.mode] + "</div></div>";
+    var m = L.marker(r.line[i], { icon: L.divIcon({ className: "", html: html, iconSize: [28, 28], iconAnchor: [14, 14] }), keyboard: false, zIndexOffset: 400 });
+    m.on("click", function () { selectRoute(r.id, true); });
+    m.addTo(routeLayer);
+  }
+  function fmtDur(m) { return m < 90 ? m + " min" : Math.floor(m / 60) + " h" + (m % 60 ? " " + (m % 60) + " min" : ""); }
+  function routeMeta(r) {
+    var parts = [fmtDate(r.date), r.km + " km"];
+    parts.push(r.min ? "about " + fmtDur(r.min) + " " + MODE_TEXT[r.mode] : MODE_TEXT[r.mode]);
+    return parts.join(" · ");
   }
 
   function renderPlaces(shown) {
@@ -342,17 +396,18 @@
 
   function renderRoutes() {
     var list = routes.filter(visibleRoute).slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
-    var html = '<div class="note">Road routes use the main road network; times are rough, so allow 30–50% more around Manila and Cebu. Walking routes are in orange.</div>';
+    var html = '<div class="note">Solid blue is by car, orange dots are walks, dashed blue with a boat is by sea, purple arcs with a plane are flights. Road times are rough, so allow 30–50% more around Manila and Cebu. Boat and flight paths are approximate.</div>';
     list.forEach(function (r) {
       var sel = state.selRoute === r.id;
       html += '<div class="item' + (sel ? " sel" : "") + '" data-route="' + r.id + '">' +
         '<span class="rline ' + r.mode + '" style="border-color:' + ROUTE_COLORS[r.mode] + '"></span>' +
         '<div><div class="name">' + esc(r.label) + "</div>" +
-        '<div class="meta">' + esc(fmtDate(r.date)) + " · " + r.km + " km · about " + r.min + " min " + (r.mode === "foot" ? "on foot" : "by car") + "</div>";
+        '<div class="meta">' + esc(routeMeta(r)) + "</div>";
       if (sel) {
         html += '<div class="legs">';
-        r.legs.forEach(function (l, i) { html += "<div>" + esc(r.stops[i]) + " → " + esc(r.stops[i + 1]) + ": " + l.km + " km, " + l.min + " min</div>"; });
-        html += '</div><a class="btn rbtn" href="' + gmapsRoute(r) + '" target="_blank" rel="noopener">Navigate in Google Maps</a>';
+        r.legs.forEach(function (l, i) { html += "<div>" + esc(r.stops[i]) + " → " + esc(r.stops[i + 1]) + ": " + l.km + " km" + (l.min ? ", " + fmtDur(l.min) : "") + "</div>"; });
+        html += "</div>";
+        if (r.mode === "car" || r.mode === "foot") html += '<a class="btn rbtn" href="' + gmapsRoute(r) + '" target="_blank" rel="noopener">Navigate in Google Maps</a>';
       }
       html += "</div></div>";
     });
@@ -377,10 +432,14 @@
     if (state.tab !== "routes") setTab("routes");
     render(false);
     var r = routes.filter(function (x) { return x.id === state.selRoute; })[0];
-    if (r) {
-      map.fitBounds(L.polyline(r.line).getBounds().pad(0.2));
-      if (scroll) { var el = document.querySelector('[data-route="' + r.id + '"]'); if (el) el.scrollIntoView({ block: "nearest" }); }
-    }
+    if (!r) { map.closePopup(); return; }
+    map.fitBounds(L.polyline(r.line).getBounds().pad(0.2));
+    if (scroll) { var el = document.querySelector('[data-route="' + r.id + '"]'); if (el) el.scrollIntoView({ block: "nearest" }); }
+    var link = (r.mode === "car" || r.mode === "foot") ? '<div class="pop-links"><a href="' + gmapsRoute(r) + '" target="_blank" rel="noopener">Navigate in Google Maps</a></div>' : "";
+    L.popup({ autoPan: false }).setLatLng(r.line[Math.floor(r.line.length / 2)])
+      .setContent('<div class="pop-name">' + esc(r.label) + '</div><div class="pop-meta">' + esc(routeMeta(r)) + (r.approx ? "<br>Path is approximate" : "") + "</div>" + link)
+      .openOn(map);
+    if (isMobile()) setDrawer(false, false);   // show the map so the line is visible
   }
 
   function setTab(t) {
@@ -416,7 +475,10 @@
     var row = e.target.closest(".item");
     if (!row) return;
     var m = markers[row.getAttribute("data-id")];
-    if (m) { map.setView(m.getLatLng(), Math.max(map.getZoom(), 14)); m.openPopup(); }
+    if (m) {
+      map.setView(m.getLatLng(), Math.max(map.getZoom(), 14)); m.openPopup();
+      if (isMobile()) setDrawer(false, false);   // show the map so the place is visible
+    }
   });
 
   /* ---------- GPS ---------- */
@@ -478,6 +540,53 @@
   });
   new GpsCtl().addTo(map);
   map.on("dragstart", function () { if (gps.follow) { gps.follow = false; setBtn(); } });
+
+  var mq = window.matchMedia("(max-width: 760px)");   // phone-sized screens get the drawer layout
+  var mainEl = document.querySelector("main"), handle = $("drawerHandle");
+  function isMobile() { return mq.matches; }
+
+  /* ---------- legend ---------- */
+  var Legend = L.Control.extend({
+    options: { position: "bottomleft" },
+    onAdd: function () {
+      var d = L.DomUtil.create("div", "legend");
+      var row = function (mode, text) {
+        return '<div class="row"><svg width="34" height="10"><line x1="2" y1="5" x2="32" y2="5" stroke="' + ROUTE_COLORS[mode] + '" stroke-width="4" stroke-linecap="round"' +
+          (ROUTE_DASH[mode] ? ' stroke-dasharray="' + ROUTE_DASH[mode] + '"' : "") + "/></svg>" + text + "</div>";
+      };
+      d.innerHTML = '<div class="ttl">Legend</div>' + row("car", "Drive") + row("foot", "Walk") + row("boat", "Boat") + row("air", "Flight");
+      if (isMobile()) d.classList.add("min");
+      L.DomEvent.disableClickPropagation(d);
+      L.DomEvent.on(d, "click", function () { d.classList.toggle("min"); });
+      return d;
+    }
+  });
+  new Legend().addTo(map);
+
+  /* ---------- phone drawer: places and routes slide in from the right ---------- */
+  function setDrawer(open, remember) {
+    mainEl.classList.toggle("open", open);
+    handle.setAttribute("aria-expanded", String(open));
+    if (remember) { try { localStorage.setItem("ph-drawer", open ? "1" : "0"); } catch (e) {} }
+  }
+  handle.addEventListener("click", function () { setDrawer(!mainEl.classList.contains("open"), true); });
+  $("scrim").addEventListener("click", function () { setDrawer(false, true); });
+  var sx = null, sy = null;   // swipe right to close, swipe the tab left to open
+  function touchStart(e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }
+  function touchEnd(e, closing) {
+    if (sx == null) return;
+    var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; sx = null;
+    if (Math.abs(dy) > Math.abs(dx)) return;
+    if (closing && dx > 60) setDrawer(false, true); else if (!closing && dx < -40) setDrawer(true, true);
+  }
+  $("drawer").addEventListener("touchstart", touchStart, { passive: true });
+  $("drawer").addEventListener("touchend", function (e) { touchEnd(e, true); }, { passive: true });
+  handle.addEventListener("touchstart", touchStart, { passive: true });
+  handle.addEventListener("touchend", function (e) { touchEnd(e, mainEl.classList.contains("open")); }, { passive: true });
+  var savedDrawer = null; try { savedDrawer = localStorage.getItem("ph-drawer"); } catch (e) {}
+  if (isMobile()) setDrawer(savedDrawer === null ? true : savedDrawer === "1", false);   // open the first time so it is obvious
+  function onLayout() { if (!isMobile()) mainEl.classList.remove("open"); map.invalidateSize(); }
+  if (mq.addEventListener) mq.addEventListener("change", onLayout); else mq.addListener(onLayout);
 
   /* ---------- offline downloads ---------- */
   var busy = false;
