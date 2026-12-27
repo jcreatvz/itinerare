@@ -1,4 +1,4 @@
-var APP = "ph-trip-app-v3";
+var APP = "ph-trip-app-v4";
 var SHELL = ["./", "index.html", "pins.js", "routes.js", "basemap.js", "tiles/manifest.js",
   "vendor/leaflet.js", "vendor/leaflet.css", "vendor/pmtiles.js", "vendor/protomaps-leaflet.js",
   "vendor/images/layers.png", "vendor/images/layers-2x.png",
@@ -15,6 +15,8 @@ self.addEventListener("activate", function (e) {
   }).then(function () { return self.clients.claim(); }));
 });
 
+function timeout(ms) { return new Promise(function (_, reject) { setTimeout(function () { reject(new Error("timeout")); }, ms); }); }
+
 self.addEventListener("fetch", function (e) {
   var req = e.request;
   if (req.method !== "GET") return;
@@ -23,14 +25,17 @@ self.addEventListener("fetch", function (e) {
   // Map chunks are cached by the page itself, in their own cache.
   if (/\/tiles\/[^/]+\/\d{4}\.bin$/.test(url.pathname)) return;
 
-  // App files: answer from cache at once, refresh in the background.
-  e.respondWith(caches.open(APP).then(function (cache) {
-    return cache.match(req, { ignoreSearch: true }).then(function (hit) {
-      var net = fetch(req).then(function (res) {
-        if (res && res.ok) cache.put(req, res.clone());
-        return res;
-      })["catch"](function () { return hit; });
-      return hit || net;
-    });
-  }));
+  // App files: newest version when there is signal, the saved copy when offline or slow.
+  e.respondWith(
+    Promise.race([fetch(req, { cache: "no-cache" }), timeout(4000)]).then(function (res) {
+      if (res && res.ok) { var copy = res.clone(); caches.open(APP).then(function (c) { c.put(req, copy); }); }
+      return res;
+    })["catch"](function () {
+      return caches.open(APP).then(function (c) {
+        return c.match(req, { ignoreSearch: true }).then(function (hit) {
+          return hit || (req.mode === "navigate" ? c.match("index.html") : null) || Response.error();
+        });
+      });
+    })
+  );
 });

@@ -10,6 +10,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#11181c">
 <title>Philippines Trip Map</title>
+<script>
+  // Apply the saved Day/Night choice before first paint (Auto = follow the phone).
+  (function () { var t = "auto"; try { t = localStorage.getItem("ph-theme") || "auto"; } catch (e) {} if (t !== "auto") document.documentElement.setAttribute("data-theme", t); })();
+</script>
 <link rel="stylesheet" href="vendor/leaflet.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -19,8 +23,9 @@
     --bg: #fbfaf7; --panel: #ffffff; --ink: #1d2a30; --muted: #6a7880; --line: #e3e0d8;
     --accent: #0b6e8f; --accent-ink: #ffffff;
   }
+  :root[data-theme="dark"] { --bg: #11181c; --panel: #182229; --ink: #e8eef1; --muted: #93a3ac; --line: #2a3a43; --accent: #4cb5d6; --accent-ink: #08222b; }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #11181c; --panel: #182229; --ink: #e8eef1; --muted: #93a3ac; --line: #2a3a43; --accent: #4cb5d6; --accent-ink: #08222b; }
+    :root:not([data-theme="light"]) { --bg: #11181c; --panel: #182229; --ink: #e8eef1; --muted: #93a3ac; --line: #2a3a43; --accent: #4cb5d6; --accent-ink: #08222b; }
   }
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; }
@@ -98,6 +103,7 @@
 <header>
   <h1>Philippines Trip Map</h1>
   <span class="sub">Jan 26 – Feb 26, 2027</span>
+  <button class="btn" id="themeBtn" type="button" aria-label="Switch day or night mode">Theme</button>
   <button class="btn" id="offlineBtn" type="button">Offline maps</button>
 </header>
 <main>
@@ -130,6 +136,12 @@
       <button class="btn primary" id="opAll" type="button">Download all</button>
       <button class="btn" id="opClear" type="button">Remove all</button>
       <button class="btn" id="opClose" type="button">Close</button>
+    </div>
+    <h2 style="margin-top:18px">App</h2>
+    <p>Version <span id="ver"></span>. The app checks for updates every time you open it with signal. If something looks out of date, tap Update app. Your downloaded maps and ticks stay.</p>
+    <div class="op-actions">
+      <button class="btn primary" id="opUpdate" type="button">Update app</button>
+      <button class="btn" id="opReset" type="button">Reset everything</button>
     </div>
   </div>
 </div>
@@ -168,7 +180,10 @@
   function toast(msg) { var el = $("toast"); el.textContent = msg; el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.hidden = true; }, 5500); }
 
   /* ---------- map ---------- */
-  var dark = !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+  var APP_VERSION = "2026-12-27b";
+  var themePref = "auto";
+  try { themePref = localStorage.getItem("ph-theme") || "auto"; } catch (e) {}
+  var dark = themePref === "dark" || (themePref === "auto" && !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches));
   var map = L.map("map", { zoomControl: true, zoomSnap: 0.5, maxZoom: 18 }).setView([11.5, 122.5], 6);
   map.getContainer().style.background = dark ? "#0f1d24" : "#cfe6ef";
   window.phMap = map;   // handy for debugging in the browser console
@@ -540,6 +555,31 @@
   $("opClear").addEventListener("click", clearAll);
   if (!streetOk) $("offlineBtn").style.display = "none";
   else refreshPanel();
+
+  /* ---------- theme, updates, reset ---------- */
+  var THEMES = ["auto", "light", "dark"], THEME_LABEL = { auto: "Auto", light: "Day", dark: "Night" };
+  $("themeBtn").textContent = "Theme: " + THEME_LABEL[themePref];
+  $("themeBtn").addEventListener("click", function () {
+    var next = THEMES[(THEMES.indexOf(themePref) + 1) % THEMES.length];
+    try { localStorage.setItem("ph-theme", next); } catch (e) {}
+    location.reload();   // the map style is chosen at load, so reload to apply it
+  });
+  $("ver").textContent = APP_VERSION;
+  // Update: drop the cached app files and re-check; downloaded maps and ticks are kept.
+  $("opUpdate").addEventListener("click", async function () {
+    $("opMsg").textContent = "Updating…";
+    try { if (window.caches) { (await caches.keys()).filter(function (k) { return /^ph-trip-app-/.test(k); }).forEach(function (k) { caches["delete"](k); }); } } catch (e) {}
+    try { var reg = await navigator.serviceWorker.getRegistration(); if (reg) await reg.update(); } catch (e) {}
+    location.reload();
+  });
+  // Reset: remove the service worker, every cache (including downloaded maps) and saved settings.
+  $("opReset").addEventListener("click", async function () {
+    if (!window.confirm("Remove the offline maps, your ticks and settings, and reload the app?")) return;
+    try { (await navigator.serviceWorker.getRegistrations()).forEach(function (r) { r.unregister(); }); } catch (e) {}
+    try { if (window.caches) (await caches.keys()).forEach(function (k) { caches["delete"](k); }); } catch (e) {}
+    try { localStorage.clear(); } catch (e) {}
+    location.reload();
+  });
 
   render(true);
   setTab("places");
