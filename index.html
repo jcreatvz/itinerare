@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PH Trip">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#11181c">
+<title>Philippines Trip Map</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  :root {
+    --bg: #fbfaf7; --panel: #ffffff; --ink: #1d2a30; --muted: #6a7880; --line: #e3e0d8;
+    --accent: #0b6e8f; --accent-ink: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #11181c; --panel: #182229; --ink: #e8eef1; --muted: #93a3ac; --line: #2a3a43; --accent: #4cb5d6; --accent-ink: #08222b; }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); display: flex; flex-direction: column; padding-bottom: env(safe-area-inset-bottom); }
+  header { padding: 10px 16px; padding-top: max(10px, env(safe-area-inset-top)); border-bottom: 1px solid var(--line); background: var(--panel); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  header h1 { font-size: 17px; margin: 0; }
+  header .sub { color: var(--muted); font-size: 13px; flex: 1; min-width: 140px; }
+  button { font: inherit; color: inherit; }
+  .btn { border: 1px solid var(--line); background: transparent; border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 13px; }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .btn:disabled { opacity: .5; cursor: default; }
+  main { flex: 1; min-height: 0; display: grid; grid-template-columns: 360px 1fr; }
+  aside { border-right: 1px solid var(--line); background: var(--panel); overflow-y: auto; display: flex; flex-direction: column; min-height: 0; -webkit-overflow-scrolling: touch; }
+  #map { height: 100%; width: 100%; }
+  .controls { padding: 10px 12px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--panel); z-index: 2; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+  .tab { flex: 1; border: 1px solid var(--line); background: transparent; border-radius: 8px; padding: 6px; font-size: 14px; cursor: pointer; }
+  .tab[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 4px 11px; font-size: 13px; cursor: pointer; }
+  .chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .toggles { display: flex; gap: 14px; margin-top: 8px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+  .toggles label { display: flex; gap: 5px; align-items: center; cursor: pointer; }
+  .day { padding: 8px 12px 2px; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  .item { display: flex; gap: 10px; align-items: flex-start; padding: 8px 12px; border-bottom: 1px solid var(--line); cursor: pointer; }
+  .item:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+  .item.sel { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+  .dot { width: 12px; height: 12px; border-radius: 50%; margin-top: 4px; flex: none; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--line); }
+  .item.done .name { text-decoration: line-through; color: var(--muted); }
+  .item .name { font-weight: 500; }
+  .item .meta { font-size: 12.5px; color: var(--muted); }
+  .item input { margin-top: 3px; flex: none; width: 18px; height: 18px; }
+  .item > div { min-width: 0; flex: 1; }
+  .badge { display: inline-block; font-size: 11px; border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; margin-left: 6px; color: var(--muted); }
+  .dist { color: var(--accent); font-weight: 600; }
+  .rline { width: 22px; height: 0; margin-top: 10px; flex: none; border-top: 4px solid; }
+  .rline.foot { border-top-style: dotted; }
+  .legs { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+  .legs div { padding: 1px 0; }
+  .rbtn { margin-top: 8px; display: inline-block; }
+  .note { padding: 10px 12px; font-size: 12.5px; color: var(--muted); }
+  .pin-label { background: rgba(255,255,255,.88); border: 0; box-shadow: none; color: #1d2a30; font: 600 11px/1.2 system-ui, sans-serif; padding: 1px 5px; }
+  .pin-label:before { display: none; }
+  .leaflet-popup-content { font: 14px/1.4 system-ui, sans-serif; color: #1d2a30; }
+  .pop-name { font-weight: 600; }
+  .pop-meta { color: #666; font-size: 12.5px; margin: 2px 0 6px; }
+  .pop-links a { margin-right: 10px; color: #0b6e8f; }
+  .gps-btn { width: 44px; height: 44px; border-radius: 50%; border: 2px solid rgba(0,0,0,.2); background: #fff; display: grid; place-items: center; cursor: pointer; box-shadow: 0 1px 5px rgba(0,0,0,.35); }
+  .gps-btn svg { width: 22px; height: 22px; fill: none; stroke: #555; stroke-width: 2; }
+  .gps-btn.on svg { stroke: #1a73e8; }
+  .gps-btn.follow { background: #1a73e8; }
+  .gps-btn.follow svg { stroke: #fff; }
+  .me { width: 18px; height: 18px; border-radius: 50%; background: #1a73e8; border: 3px solid #fff; box-shadow: 0 0 0 2px rgba(26,115,232,.35), 0 1px 4px rgba(0,0,0,.5); }
+  #toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #1d2a30; color: #fff; padding: 8px 14px; border-radius: 8px; font-size: 13px; z-index: 3000; max-width: 90vw; }
+  #toast[hidden] { display: none; }
+  #offlinePanel { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 2500; display: grid; place-items: center; padding: 16px; }
+  #offlinePanel[hidden] { display: none; }
+  .op { background: var(--panel); color: var(--ink); border-radius: 12px; width: min(520px, 100%); max-height: 90vh; overflow: auto; padding: 16px; }
+  .op h2 { margin: 0 0 6px; font-size: 17px; }
+  .op p { margin: 4px 0 10px; font-size: 13px; color: var(--muted); }
+  .op-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+  .op-row .nm { flex: 1; }
+  .op-row .st { color: var(--muted); font-size: 12.5px; min-width: 96px; text-align: right; }
+  .op-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 10px; }
+  .bar > i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+  @media (max-width: 760px) {
+    main { grid-template-columns: 1fr; grid-template-rows: 52vh 1fr; }
+    aside { order: 2; border-right: 0; border-top: 1px solid var(--line); }
+    #map { order: 1; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Philippines Trip Map</h1>
+  <span class="sub">Jan 26 – Feb 26, 2027</span>
+  <button class="btn" id="offlineBtn" type="button">Offline maps</button>
+</header>
+<main>
+  <aside>
+    <div class="controls">
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" id="tabPlaces" aria-selected="true" type="button">Places</button>
+        <button class="tab" role="tab" id="tabRoutes" aria-selected="false" type="button">Routes</button>
+      </div>
+      <div class="chips" id="regions" role="group" aria-label="Region"></div>
+      <div class="toggles">
+        <label id="sugLabel"><input type="checkbox" id="showSuggested" checked> Suggestions</label>
+        <label><input type="checkbox" id="showRoutes" checked> Routes on map</label>
+        <label id="hideLabel"><input type="checkbox" id="hideDone"> Hide done</label>
+      </div>
+    </div>
+    <div id="list"></div>
+  </aside>
+  <div id="map"></div>
+</main>
+
+<div id="offlinePanel" hidden>
+  <div class="op" role="dialog" aria-label="Offline maps">
+    <h2>Offline maps</h2>
+    <p>Download once on Wi-Fi. The street maps then work with no signal, and so do your pins and routes. Save the page to your Home Screen first so iPhone keeps the files.</p>
+    <div id="opList"></div>
+    <div class="bar"><i id="opBar"></i></div>
+    <p id="opMsg"></p>
+    <div class="op-actions">
+      <button class="btn primary" id="opAll" type="button">Download all</button>
+      <button class="btn" id="opClear" type="button">Remove all</button>
+      <button class="btn" id="opClose" type="button">Close</button>
+    </div>
+  </div>
+</div>
+<div id="toast" hidden></div>
+
+<script src="vendor/leaflet.js"></script>
+<script src="vendor/pmtiles.js"></script>
+<script src="vendor/protomaps-leaflet.js"></script>
+<script src="basemap.js"></script>
+<script src="tiles/manifest.js"></script>
+<script src="pins.js"></script>
+<script src="routes.js"></script>
+<script>
+(function () {
+  "use strict";
+  var COLORS = { sight: "#c2410c", beach: "#0b6e8f", nature: "#2f7d32", food: "#b45309", transport: "#5b5f97", suggested: "#8a8f94" };
+  var ROUTE_COLORS = { car: "#0b6e8f", foot: "#d9480f" };
+  var REGION_ORDER = ["Cebu", "Bohol", "Siargao", "El Nido", "Coron", "Manila", "Tagaytay"];
+  var TILE_CACHE = "ph-tiles-v1";
+  var pins = window.PINS.filter(function (p) { return p.lat != null && p.lon != null; });
+  var routes = window.ROUTES || [];
+  var pinById = {}, pinByName = {};
+  pins.forEach(function (p) { pinById[p.id] = p; pinByName[p.name] = p; });
+
+  function load() { try { return JSON.parse(localStorage.getItem("ph-done") || "{}"); } catch (e) { return {}; } }
+  function save(v) { try { localStorage.setItem("ph-done", JSON.stringify(v)); } catch (e) {} }
+  var done = load();
+  var state = { region: "All", tab: "places", selRoute: null };
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function fmtDate(d) {
+    if (!d) return "Suggested";
+    return new Date(d + "T00:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+  }
+  var toastTimer;
+  function toast(msg) { var el = $("toast"); el.textContent = msg; el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.hidden = true; }, 5500); }
+
+  /* ---------- map ---------- */
+  var dark = !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+  var map = L.map("map", { zoomControl: true, zoomSnap: 0.5, maxZoom: 18 }).setView([11.5, 122.5], 6);
+  map.getContainer().style.background = dark ? "#0f1d24" : "#cfe6ef";
+  window.phMap = map;   // handy for debugging in the browser console
+
+  // Always-available outline of the Philippines (bundled, tiny). It sits in a pane below the
+  // tile layers, otherwise its land fill would paint over the street map.
+  map.createPane("outline").style.zIndex = 150;
+  var outline = L.geoJSON(window.PH_GEO, {
+    pane: "outline", interactive: false,
+    style: { color: dark ? "#3b5663" : "#9aa9a0", weight: 0.6, fillColor: dark ? "#22343d" : "#f1efe6", fillOpacity: 1 }
+  }).addTo(map);
+
+  /* ---------- street maps: chunked PMTiles read from cache or network ---------- */
+  var memChunks = new Map();
+  function chunkUrl(name, i) { return "tiles/" + name + "/" + ("0000" + i).slice(-4) + ".bin"; }
+  function getChunk(name, i) {
+    var url = chunkUrl(name, i);
+    if (memChunks.has(url)) return memChunks.get(url);
+    var p = (async function () {
+      var cache = window.caches ? await caches.open(TILE_CACHE).catch(function () { return null; }) : null;
+      if (cache) { var hit = await cache.match(url); if (hit) return hit.arrayBuffer(); }
+      var res = await fetch(url);
+      if (!res.ok) throw new Error("map chunk " + url + " " + res.status);
+      if (cache) cache.put(url, res.clone()).catch(function () {});
+      return res.arrayBuffer();
+    })();
+    memChunks.set(url, p);
+    p.catch(function () { memChunks.delete(url); });
+    if (memChunks.size > 24) memChunks.delete(memChunks.keys().next().value);
+    return p;
+  }
+  function ChunkSource(f, chunk) { this.f = f; this.chunk = chunk; }
+  ChunkSource.prototype.getKey = function () { return "ph-" + this.f.name; };
+  ChunkSource.prototype.getBytes = async function (offset, length) {
+    var cs = this.chunk, first = Math.floor(offset / cs), last = Math.floor((offset + length - 1) / cs), idx = [];
+    for (var i = first; i <= last; i++) idx.push(i);
+    var bufs = await Promise.all(idx.map(function (i) { return getChunk(this.f.name, i); }, this));
+    var out = new Uint8Array(length), pos = 0;
+    idx.forEach(function (i, k) {
+      var b = new Uint8Array(bufs[k]), start = i * cs;
+      var s = Math.max(offset, start) - start, e = Math.min(offset + length, start + b.length) - start;
+      out.set(b.subarray(s, e), pos); pos += e - s;
+    });
+    return { data: out.buffer };
+  };
+
+  var street = L.layerGroup();
+  var M = window.TILE_MANIFEST;
+  var streetOk = !!(M && window.protomapsL && window.pmtiles && location.protocol !== "file:");
+  if (streetOk) {
+    M.files.forEach(function (f) {
+      var opts = {
+        url: new pmtiles.PMTiles(new ChunkSource(f, M.chunk)),
+        flavor: dark ? "dark" : "light", lang: "en", maxDataZoom: f.maxzoom,
+        attribution: '<a href="https://protomaps.com">Protomaps</a> &copy; <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>'
+      };
+      if (f.overview) { opts.maxZoom = 8; opts.zIndex = 1; }
+      else { opts.minZoom = 8.5; opts.zIndex = 2; opts.bounds = L.latLngBounds([f.bbox[1], f.bbox[0]], [f.bbox[3], f.bbox[2]]); }
+      var layer = protomapsL.leafletLayer(opts);
+      if (!f.overview) layer.backgroundColor = null;   // let neighbouring layers show through
+      street.addLayer(layer);
+    });
+    street.addTo(map);
+  }
+  L.control.layers(null, streetOk ? { "Street map": street, "Outline": outline } : { "Outline": outline }, { position: "topright" }).addTo(map);
+  if (location.protocol === "file:") toast("Street maps load from the hosted version; this file shows the outline only.");
+
+  /* ---------- markers, routes, list ---------- */
+  var markerLayer = L.layerGroup().addTo(map), routeLayer = L.layerGroup().addTo(map);
+  var markers = {};
+
+  function gmapsPlaceUrl(p) { return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(p.name + ", Philippines"); }
+  function gmapsDir(p) { return "https://www.google.com/maps/dir/?api=1&destination=" + p.lat + "," + p.lon + "&destination_place=" + encodeURIComponent(p.name); }
+  function gmapsRoute(r) {
+    var st = r.stops.map(function (n) { return pinByName[n]; });
+    var ll = function (p) { return p.lat + "," + p.lon; };
+    var url = "https://www.google.com/maps/dir/?api=1&origin=" + ll(st[0]) + "&destination=" + ll(st[st.length - 1]) +
+      "&travelmode=" + (r.mode === "foot" ? "walking" : "driving");
+    if (st.length > 2) url += "&waypoints=" + encodeURIComponent(st.slice(1, -1).map(ll).join("|"));
+    return url;
+  }
+
+  function visiblePin(p) {
+    if (state.region !== "All" && p.region !== state.region) return false;
+    if (p.type === "suggested" && !$("showSuggested").checked) return false;
+    if ($("hideDone").checked && done[p.id]) return false;
+    return true;
+  }
+  function visibleRoute(r) { return state.region === "All" || r.region === state.region; }
+
+  function icon(p) {
+    var c = COLORS[p.type] || "#555";
+    var style = p.verify ? "border:2px dashed #fff;" : "border:2px solid #fff;";
+    var op = done[p.id] ? "opacity:.45;" : "";
+    return L.divIcon({
+      className: "",
+      html: '<div style="width:18px;height:18px;border-radius:50%;background:' + c + ";" + style + op + 'box-shadow:0 1px 3px rgba(0,0,0,.45)"></div>',
+      iconSize: [18, 18], iconAnchor: [9, 9], popupAnchor: [0, -9]
+    });
+  }
+  function popup(p) {
+    return '<div class="pop-name">' + esc(p.name) + '</div>' +
+      '<div class="pop-meta">' + esc(p.region) + " · " + esc(fmtDate(p.date)) + (p.note ? "<br>" + esc(p.note) : "") +
+      (p.verify ? "<br><em>Position approximate, check in Google Maps</em>" : "") + "</div>" +
+      '<div class="pop-links"><a href="' + gmapsPlaceUrl(p) + '" target="_blank" rel="noopener">Google Maps</a>' +
+      '<a href="' + gmapsDir(p) + '" target="_blank" rel="noopener">Directions</a></div>';
+  }
+
+  function setLabels() {
+    var on = map.getZoom() >= 13 || (!streetOk && map.getZoom() >= 10);
+    Object.keys(markers).forEach(function (id) {
+      var m = markers[id];
+      m.unbindTooltip();
+      if (on) m.bindTooltip(pinById[id].name, { permanent: true, direction: "right", offset: [10, 0], className: "pin-label" });
+    });
+  }
+
+  function drawRoutes() {
+    routeLayer.clearLayers();
+    var show = $("showRoutes").checked;
+    routes.filter(visibleRoute).forEach(function (r) {
+      var sel = state.selRoute === r.id;
+      if (!show && !sel) return;
+      if (sel) L.polyline(r.line, { color: "#fff", weight: 9, opacity: .9, interactive: false }).addTo(routeLayer);
+      var ln = L.polyline(r.line, {
+        color: ROUTE_COLORS[r.mode], weight: sel ? 6 : 3.5, opacity: sel ? 1 : .65,
+        dashArray: r.mode === "foot" ? "1 8" : null, lineCap: "round"
+      }).addTo(routeLayer);
+      ln.on("click", function () { selectRoute(r.id, true); });
+    });
+  }
+
+  function renderPlaces(shown) {
+    var groups = {}, order = [];
+    shown.forEach(function (p) {
+      var k = p.date || "zzzz-" + p.region;
+      if (!groups[k]) { groups[k] = []; order.push(k); }
+      groups[k].push(p);
+    });
+    order.sort();
+    var html = "";
+    order.forEach(function (k) {
+      var first = groups[k][0];
+      html += '<div class="day">' + esc(first.date ? fmtDate(first.date) + " · " + first.region : "Suggested · " + first.region) + "</div>";
+      groups[k].forEach(function (p) {
+        html += '<div class="item' + (done[p.id] ? " done" : "") + '" data-id="' + p.id + '">' +
+          '<input type="checkbox" ' + (done[p.id] ? "checked" : "") + ' aria-label="Mark done" data-done="' + p.id + '">' +
+          '<span class="dot" style="background:' + (COLORS[p.type] || "#555") + '"></span>' +
+          '<div><div class="name">' + esc(p.name) + (p.verify ? '<span class="badge">verify</span>' : "") + ' <span class="dist" data-dist="' + p.id + '"></span></div>' +
+          '<div class="meta">' + esc(p.note || p.type) + "</div></div></div>";
+      });
+    });
+    $("list").innerHTML = html || '<div class="note">Nothing to show</div>';
+    updateDistances();
+  }
+
+  function renderRoutes() {
+    var list = routes.filter(visibleRoute).slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+    var html = '<div class="note">Road routes use the main road network; times are rough, so allow 30–50% more around Manila and Cebu. Walking routes are in orange.</div>';
+    list.forEach(function (r) {
+      var sel = state.selRoute === r.id;
+      html += '<div class="item' + (sel ? " sel" : "") + '" data-route="' + r.id + '">' +
+        '<span class="rline ' + r.mode + '" style="border-color:' + ROUTE_COLORS[r.mode] + '"></span>' +
+        '<div><div class="name">' + esc(r.label) + "</div>" +
+        '<div class="meta">' + esc(fmtDate(r.date)) + " · " + r.km + " km · about " + r.min + " min " + (r.mode === "foot" ? "on foot" : "by car") + "</div>";
+      if (sel) {
+        html += '<div class="legs">';
+        r.legs.forEach(function (l, i) { html += "<div>" + esc(r.stops[i]) + " → " + esc(r.stops[i + 1]) + ": " + l.km + " km, " + l.min + " min</div>"; });
+        html += '</div><a class="btn rbtn" href="' + gmapsRoute(r) + '" target="_blank" rel="noopener">Navigate in Google Maps</a>';
+      }
+      html += "</div></div>";
+    });
+    $("list").innerHTML = html;
+  }
+
+  function render(fit) {
+    markerLayer.clearLayers(); markers = {};
+    var shown = pins.filter(visiblePin);
+    shown.forEach(function (p) {
+      var m = L.marker([p.lat, p.lon], { icon: icon(p), title: p.name }).bindPopup(popup(p));
+      m.addTo(markerLayer); markers[p.id] = m;
+    });
+    setLabels();
+    drawRoutes();
+    if (state.tab === "places") renderPlaces(shown); else renderRoutes();
+    if (fit && shown.length) map.fitBounds(L.latLngBounds(shown.map(function (p) { return [p.lat, p.lon]; })).pad(0.15), { maxZoom: 13 });
+  }
+
+  function selectRoute(id, scroll) {
+    state.selRoute = state.selRoute === id ? null : id;
+    if (state.tab !== "routes") setTab("routes");
+    render(false);
+    var r = routes.filter(function (x) { return x.id === state.selRoute; })[0];
+    if (r) {
+      map.fitBounds(L.polyline(r.line).getBounds().pad(0.2));
+      if (scroll) { var el = document.querySelector('[data-route="' + r.id + '"]'); if (el) el.scrollIntoView({ block: "nearest" }); }
+    }
+  }
+
+  function setTab(t) {
+    state.tab = t;
+    $("tabPlaces").setAttribute("aria-selected", String(t === "places"));
+    $("tabRoutes").setAttribute("aria-selected", String(t === "routes"));
+    $("sugLabel").style.display = $("hideLabel").style.display = (t === "places" ? "" : "none");
+  }
+
+  /* ---------- controls ---------- */
+  var chipWrap = $("regions");
+  ["All"].concat(REGION_ORDER).forEach(function (r) {
+    var b = document.createElement("button");
+    b.className = "chip"; b.textContent = r; b.type = "button";
+    b.setAttribute("aria-pressed", r === state.region ? "true" : "false");
+    b.addEventListener("click", function () {
+      state.region = r; state.selRoute = null;
+      Array.prototype.forEach.call(chipWrap.children, function (c) { c.setAttribute("aria-pressed", c.textContent === r ? "true" : "false"); });
+      render(true);
+    });
+    chipWrap.appendChild(b);
+  });
+  ["showSuggested", "showRoutes", "hideDone"].forEach(function (id) { $(id).addEventListener("change", function () { render(false); }); });
+  $("tabPlaces").addEventListener("click", function () { setTab("places"); render(false); });
+  $("tabRoutes").addEventListener("click", function () { setTab("routes"); render(false); });
+  map.on("zoomend", setLabels);
+
+  $("list").addEventListener("click", function (e) {
+    var cb = e.target.closest("[data-done]");
+    if (cb) { var id = cb.getAttribute("data-done"); if (cb.checked) done[id] = true; else delete done[id]; save(done); render(false); return; }
+    var rr = e.target.closest("[data-route]");
+    if (rr) { if (e.target.closest("a")) return; selectRoute(rr.getAttribute("data-route"), false); return; }
+    var row = e.target.closest(".item");
+    if (!row) return;
+    var m = markers[row.getAttribute("data-id")];
+    if (m) { map.setView(m.getLatLng(), Math.max(map.getZoom(), 14)); m.openPopup(); }
+  });
+
+  /* ---------- GPS ---------- */
+  var gps = { watch: null, follow: false, marker: null, circle: null, last: null, btn: null };
+  function km(a, b) {
+    var R = 6371, rad = Math.PI / 180, dLat = (b[0] - a[0]) * rad, dLon = (b[1] - a[1]) * rad;
+    var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a[0] * rad) * Math.cos(b[0] * rad) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+  function updateDistances() {
+    var els = document.querySelectorAll("[data-dist]");
+    Array.prototype.forEach.call(els, function (el) {
+      var p = pinById[el.getAttribute("data-dist")];
+      if (!gps.last || !p) { el.textContent = ""; return; }
+      var d = km(gps.last, [p.lat, p.lon]);
+      el.textContent = d < 1 ? Math.round(d * 1000) + " m" : (d < 10 ? d.toFixed(1) : Math.round(d)) + " km";
+    });
+  }
+  function setBtn() { gps.btn.className = "gps-btn" + (gps.watch != null ? " on" : "") + (gps.follow ? " follow" : ""); }
+  function onPos(pos) {
+    var ll = [pos.coords.latitude, pos.coords.longitude], first = !gps.last;
+    gps.last = ll;
+    if (!gps.marker) {
+      gps.circle = L.circle(ll, { radius: pos.coords.accuracy, color: "#1a73e8", weight: 1, fillOpacity: .12, interactive: false }).addTo(map);
+      gps.marker = L.marker(ll, { icon: L.divIcon({ className: "", html: '<div class="me"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }), zIndexOffset: 1000, interactive: false }).addTo(map);
+    } else { gps.marker.setLatLng(ll); gps.circle.setLatLng(ll).setRadius(pos.coords.accuracy); }
+    if (first || gps.follow) map.setView(ll, Math.max(map.getZoom(), 15), { animate: true });
+    updateDistances();
+  }
+  function onErr(err) {
+    if (err.code === 1) { toast("Location is blocked. On iPhone: Settings > Privacy & Security > Location Services > Safari Websites."); stopGps(); }
+    else if (err.code === 2) toast("Can't get a GPS fix yet. Try near a window or outdoors.");
+  }
+  function startGps() {
+    if (!navigator.geolocation) { toast("This browser has no location support."); return; }
+    gps.follow = true;
+    gps.watch = navigator.geolocation.watchPosition(onPos, onErr, { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 });
+    setBtn();
+  }
+  function stopGps() {
+    if (gps.watch != null) navigator.geolocation.clearWatch(gps.watch);
+    gps.watch = null; gps.follow = false;
+    if (gps.marker) { map.removeLayer(gps.marker); map.removeLayer(gps.circle); gps.marker = gps.circle = null; }
+    gps.last = null; updateDistances(); setBtn();
+  }
+  var GpsCtl = L.Control.extend({
+    options: { position: "bottomright" },
+    onAdd: function () {
+      var b = L.DomUtil.create("button", "gps-btn"); b.type = "button"; b.title = "My location"; b.setAttribute("aria-label", "My location");
+      b.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>';
+      L.DomEvent.disableClickPropagation(b);
+      L.DomEvent.on(b, "click", function () {
+        if (gps.watch == null) startGps();
+        else if (gps.follow) stopGps();
+        else { gps.follow = true; if (gps.last) map.setView(gps.last, Math.max(map.getZoom(), 15)); setBtn(); }
+      });
+      gps.btn = b; return b;
+    }
+  });
+  new GpsCtl().addTo(map);
+  map.on("dragstart", function () { if (gps.follow) { gps.follow = false; setBtn(); } });
+
+  /* ---------- offline downloads ---------- */
+  var busy = false;
+  function mb(n) { return (n / 1e6).toFixed(n < 1e7 ? 1 : 0) + " MB"; }
+  async function cachedCounts() {
+    var counts = {};
+    if (!window.caches) return counts;
+    var cache = await caches.open(TILE_CACHE), keys = await cache.keys();
+    keys.forEach(function (rq) {
+      var m = /tiles\/([^/]+)\/\d{4}\.bin$/.exec(rq.url);
+      if (m) counts[m[1]] = (counts[m[1]] || 0) + 1;
+    });
+    return counts;
+  }
+  async function refreshPanel() {
+    var counts = await cachedCounts(), html = "", ready = 0, totalSize = 0;
+    M.files.forEach(function (f) {
+      totalSize += f.size;
+      var n = counts[f.name] || 0, ok = n >= f.chunks;
+      if (ok) ready++;
+      html += '<div class="op-row"><span class="nm">' + esc(f.label) + ' <span class="badge">' + mb(f.size) + '</span></span><span class="st">' +
+        (ok ? "On this device" : n ? Math.round(n / f.chunks * 100) + "% saved" : "Not saved") + "</span></div>";
+    });
+    $("opList").innerHTML = html;
+    $("opAll").textContent = "Download all (" + mb(totalSize) + ")";
+    $("offlineBtn").textContent = ready === M.files.length ? "Offline maps: ready" : "Offline maps";
+    if (navigator.storage && navigator.storage.estimate) {
+      var est = await navigator.storage.estimate();
+      if (est && est.usage != null) $("opMsg").textContent = "Storage used by this site: " + mb(est.usage) + (est.quota ? " of about " + mb(est.quota) + " available." : ".");
+    }
+  }
+  async function downloadFile(f, onChunk) {
+    var cache = await caches.open(TILE_CACHE), pending = [];
+    for (var i = 0; i < f.chunks; i++) pending.push(i);
+    async function worker() {
+      while (pending.length) {
+        var i = pending.shift(), url = chunkUrl(f.name, i);
+        if (await cache.match(url)) { onChunk(); continue; }
+        var ok = false;
+        for (var t = 0; t < 3 && !ok; t++) {
+          try { var res = await fetch(url); if (res.ok) { await cache.put(url, res); ok = true; } } catch (e) {}
+        }
+        if (!ok) throw new Error("Could not download " + f.label + ". Check your connection and try again.");
+        onChunk();
+      }
+    }
+    await Promise.all([worker(), worker(), worker(), worker()]);
+  }
+  async function downloadAll() {
+    if (busy) return;
+    if (!window.caches || location.protocol === "file:") { $("opMsg").textContent = "Offline downloads need the hosted https version."; return; }
+    busy = true; $("opAll").disabled = $("opClear").disabled = true;
+    try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (e) {}
+    var total = M.files.reduce(function (s, f) { return s + f.chunks; }, 0), n = 0;
+    try {
+      for (var k = 0; k < M.files.length; k++) {
+        await downloadFile(M.files[k], function () { n++; $("opBar").style.width = Math.round(n / total * 100) + "%"; $("opMsg").textContent = "Downloading… " + Math.round(n / total * 100) + "%"; });
+        await refreshPanel();
+      }
+      $("opBar").style.width = "100%";
+      $("opMsg").textContent = "Done. The street maps now work offline.";
+    } catch (e) { $("opMsg").textContent = e.message; }
+    busy = false; $("opAll").disabled = $("opClear").disabled = false;
+    refreshPanel();
+  }
+  async function clearAll() {
+    if (busy || !window.caches) return;
+    await caches["delete"](TILE_CACHE); memChunks.clear();
+    $("opBar").style.width = "0"; $("opMsg").textContent = "Offline maps removed.";
+    refreshPanel();
+  }
+  $("offlineBtn").addEventListener("click", function () { $("offlinePanel").hidden = false; refreshPanel(); });
+  $("opClose").addEventListener("click", function () { $("offlinePanel").hidden = true; });
+  $("opAll").addEventListener("click", downloadAll);
+  $("opClear").addEventListener("click", clearAll);
+  if (!streetOk) $("offlineBtn").style.display = "none";
+  else refreshPanel();
+
+  render(true);
+  setTab("places");
+  var mh = /map=(\d+(?:\.\d+)?)\/(-?[\d.]+)\/(-?[\d.]+)/.exec(location.hash);   // e.g. #map=15/10.2935/123.902
+  if (mh) map.setView([+mh[2], +mh[3]], +mh[1], { animate: false });
+
+  if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
+    navigator.serviceWorker.register("sw.js").catch(function () {});
+  }
+})();
+</script>
+</body>
+</html>
