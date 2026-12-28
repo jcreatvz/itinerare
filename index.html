@@ -92,6 +92,18 @@
   .op-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
   .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 10px; }
   .bar > i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+  .cmp { display: flex; flex-direction: row-reverse; align-items: center; gap: 8px; }
+  .cmp .hdg { background: #1d2a30; color: #fff; border-radius: 8px; padding: 4px 8px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .cmp .hdg[hidden] { display: none; }
+  .cmp .dial { display: grid; transition: transform .12s linear; }
+  .cmp svg, .cmp .on svg { stroke: none; }
+  #nearby { position: fixed; left: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); width: min(430px, calc(100vw - 24px)); max-height: 48vh; overflow: auto; z-index: 1450;
+    background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 4px 22px rgba(0,0,0,.35); }
+  #nearby[hidden] { display: none; }
+  .nb-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px 6px; position: sticky; top: 0; background: var(--panel); }
+  .nb-head b { font-size: 14px; }
+  #nbChips { padding: 0 12px 8px; }
+  .nb-src { padding: 8px 12px 10px; font-size: 11.5px; color: var(--muted); }
   .rline.boat { border-top-style: dashed; }
   .rline.air { border-top-style: dotted; }
   .mk { width: 28px; height: 28px; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 1px 4px rgba(0,0,0,.45); border: 2px solid; }
@@ -170,6 +182,12 @@
     </div>
   </div>
 </div>
+<div id="nearby" hidden>
+  <div class="nb-head"><b id="nbTitle">Nearby</b><button class="btn" id="nbClose" type="button">Close</button></div>
+  <div class="chips" id="nbChips"></div>
+  <div id="nbList"></div>
+  <div class="nb-src" id="nbSrc"></div>
+</div>
 <div id="toast" hidden></div>
 
 <script src="vendor/leaflet.js"></script>
@@ -211,7 +229,7 @@
   function toast(msg) { var el = $("toast"); el.textContent = msg; el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.hidden = true; }, 5500); }
 
   /* ---------- map ---------- */
-  var APP_VERSION = "2026-12-27d";
+  var APP_VERSION = "2026-12-28a";
   var themePref = "auto";
   try { themePref = localStorage.getItem("ph-theme") || "auto"; } catch (e) {}
   var dark = themePref === "dark" || (themePref === "auto" && !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches));
@@ -320,7 +338,8 @@
       '<div class="pop-meta">' + esc(p.region) + " · " + esc(fmtDate(p.date)) + (p.note ? "<br>" + esc(p.note) : "") +
       (p.verify ? "<br><em>Position approximate, check in Google Maps</em>" : "") + "</div>" +
       '<div class="pop-links"><a href="' + gmapsPlaceUrl(p) + '" target="_blank" rel="noopener">Google Maps</a>' +
-      '<a href="' + gmapsDir(p) + '" target="_blank" rel="noopener">Directions</a></div>';
+      '<a href="' + gmapsDir(p) + '" target="_blank" rel="noopener">Directions</a>' +
+      '<a href="#" class="nearby-link" data-id="' + p.id + '">Nearby</a></div>';
   }
 
   function setLabels() {
@@ -424,8 +443,13 @@
     setLabels();
     drawRoutes();
     if (state.tab === "places") renderPlaces(shown); else renderRoutes();
-    if (fit && shown.length) map.fitBounds(L.latLngBounds(shown.map(function (p) { return [p.lat, p.lon]; })).pad(0.15), { maxZoom: 13 });
+    if (fit && shown.length) {
+      // No animation on the first draw, otherwise it overrides a #map=zoom/lat/lon link.
+      map.fitBounds(L.latLngBounds(shown.map(function (p) { return [p.lat, p.lon]; })).pad(0.15), { maxZoom: 13, animate: !firstDraw });
+      firstDraw = false;
+    }
   }
+  var firstDraw = true;
 
   function selectRoute(id, scroll) {
     state.selRoute = state.selRoute === id ? null : id;
@@ -587,6 +611,158 @@
   if (isMobile()) setDrawer(savedDrawer === null ? true : savedDrawer === "1", false);   // open the first time so it is obvious
   function onLayout() { if (!isMobile()) mainEl.classList.remove("open"); map.invalidateSize(); }
   if (mq.addEventListener) mq.addEventListener("change", onLayout); else mq.addListener(onLayout);
+
+  /* ---------- compass ---------- */
+  var cmp = { on: false, heading: null, dial: null, txt: null, btn: null };
+  var CARD = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+  function onOrient(e) {
+    var h = null;
+    if (typeof e.webkitCompassHeading === "number") h = e.webkitCompassHeading;          // iPhone
+    else if ((e.absolute || e.type === "deviceorientationabsolute") && e.alpha != null) h = (360 - e.alpha) % 360;   // Android
+    if (h == null || isNaN(h)) return;
+    h = (h + ((screen.orientation && screen.orientation.angle) || 0)) % 360;
+    cmp.heading = h;
+    cmp.dial.style.transform = "rotate(" + (-h) + "deg)";
+    cmp.txt.textContent = CARD[Math.round(h / 45) % 8] + " " + Math.round(h) + "°";
+  }
+  function stopCompass() {
+    window.removeEventListener("deviceorientation", onOrient, true);
+    window.removeEventListener("deviceorientationabsolute", onOrient, true);
+    cmp.on = false; cmp.heading = null; cmp.txt.hidden = true; cmp.dial.style.transform = ""; cmp.btn.classList.remove("on");
+  }
+  async function startCompass() {
+    var DO = window.DeviceOrientationEvent;
+    if (!DO) { toast("This browser has no compass sensor."); return; }
+    if (typeof DO.requestPermission === "function") {
+      try { if ((await DO.requestPermission()) !== "granted") { toast("Compass was blocked. Allow Motion & Orientation access for Safari in iPhone Settings."); return; } }
+      catch (e) { toast("The compass needs the secure (https) page, opened in Safari or from the Home Screen."); return; }
+    }
+    window.addEventListener("deviceorientationabsolute", onOrient, true);
+    window.addEventListener("deviceorientation", onOrient, true);
+    cmp.on = true; cmp.txt.hidden = false; cmp.btn.classList.add("on");
+    setTimeout(function () { if (cmp.on && cmp.heading == null) toast("No compass reading yet. Move the phone in a figure eight, or this device has no compass."); }, 3000);
+  }
+  var CmpCtl = L.Control.extend({
+    options: { position: "bottomright" },
+    onAdd: function () {
+      var w = L.DomUtil.create("div", "cmp");
+      w.innerHTML = '<button class="gps-btn" type="button" title="Compass" aria-label="Compass"><div class="dial"><svg viewBox="0 0 24 24" width="26" height="26"><polygon points="12,2 16,12 8,12" fill="#d32f2f"/><polygon points="12,22 16,12 8,12" fill="#9aa5ab"/></svg></div></button><span class="hdg" hidden></span>';
+      cmp.btn = w.querySelector("button"); cmp.dial = w.querySelector(".dial"); cmp.txt = w.querySelector(".hdg");
+      L.DomEvent.disableClickPropagation(w);
+      L.DomEvent.on(cmp.btn, "click", function () { if (cmp.on) stopCompass(); else startCompass(); });
+      return w;
+    }
+  });
+  new CmpCtl().addTo(map);
+
+  /* ---------- nearby places (OpenStreetMap data, needs internet; looked-up spots are kept for offline) ---------- */
+  var CATS = {
+    shop: { label: "Shops", color: "#b45309" }, health: { label: "Health", color: "#c62828" }, cash: { label: "Cash", color: "#2e7d32" },
+    food: { label: "Food", color: "#6a1b9a" }, wc: { label: "Restroom", color: "#00838f" }, fuel: { label: "Fuel", color: "#455a64" }
+  };
+  var TYPE_TEXT = { convenience: "Convenience store", supermarket: "Supermarket", mall: "Mall", pharmacy: "Pharmacy", hospital: "Hospital", clinic: "Clinic",
+    atm: "ATM", bank: "Bank", restaurant: "Restaurant", cafe: "Cafe", toilets: "Restroom", fuel: "Gas station" };
+  var OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
+  var near = { layer: L.layerGroup().addTo(map), items: [], filter: "all", ctr: null, cached: false, title: "" };
+  window.phNear = near;   // handy for debugging in the browser console
+  function catOf(t) {
+    if (/^(convenience|supermarket|mall)$/.test(t.shop || "")) return "shop";
+    var a = t.amenity || "";
+    if (a === "pharmacy" || a === "hospital" || a === "clinic") return "health";
+    if (a === "atm" || a === "bank") return "cash";
+    if (a === "restaurant" || a === "cafe") return "food";
+    if (a === "toilets") return "wc";
+    if (a === "fuel") return "fuel";
+    return null;
+  }
+  async function overpass(lat, lon, r) {
+    var around = "(around:" + r + "," + lat + "," + lon + ")";
+    var q = "[out:json][timeout:25];(nwr" + around + '[shop~"^(convenience|supermarket|mall)$"];nwr' + around +
+      '[amenity~"^(pharmacy|hospital|clinic|atm|bank|restaurant|cafe|toilets|fuel)$"];);out center tags 250;';
+    for (var i = 0; i < OVERPASS.length; i++) {
+      var ctl = new AbortController(), timer = setTimeout(function () { ctl.abort(); }, 22000);
+      try {
+        var res = await fetch(OVERPASS[i], { method: "POST", body: "data=" + encodeURIComponent(q), headers: { "Content-Type": "application/x-www-form-urlencoded" }, signal: ctl.signal });
+        clearTimeout(timer);
+        if (res.ok) return (await res.json()).elements;
+      } catch (e) { clearTimeout(timer); }
+    }
+    throw new Error("unreachable");
+  }
+  function trimEls(els) {
+    return els.map(function (e) {
+      var t = e.tags || {}, lat = e.lat != null ? e.lat : e.center && e.center.lat, lon = e.lon != null ? e.lon : e.center && e.center.lon;
+      return { lat: lat, lon: lon, name: t.name || "", shop: t.shop || "", amenity: t.amenity || "" };
+    }).filter(function (x) { return x.lat != null && x.lon != null && catOf(x); });
+  }
+  async function showNearby(lat, lon, title) {
+    if (isMobile()) setDrawer(false, false);
+    near.title = title; near.filter = "all"; near.ctr = [lat, lon];
+    $("nbTitle").textContent = "Nearby: " + title; $("nearby").hidden = false;
+    $("nbChips").innerHTML = ""; $("nbSrc").textContent = ""; $("nbList").innerHTML = '<div class="note">Looking…</div>';
+    var key = "ph-near:" + lat.toFixed(3) + "," + lon.toFixed(3), items = null; near.cached = false;
+    try {
+      items = trimEls(await overpass(lat, lon, 700));
+      try { localStorage.setItem(key, JSON.stringify({ ts: Date.now(), items: items })); } catch (e) {}
+    } catch (e) {
+      try { var c = JSON.parse(localStorage.getItem(key)); if (c) { items = c.items; near.cached = true; } } catch (e2) {}
+    }
+    if (!items) { $("nbList").innerHTML = '<div class="note">This needs internet. Try again with signal; spots you have looked up before stay saved for offline.</div>'; return; }
+    near.items = items.map(function (x) { x.cat = catOf(x); x.d = km(near.ctr, [x.lat, x.lon]); return x; }).sort(function (a, b) { return a.d - b.d; });
+    renderNearby();
+  }
+  function renderNearby() {
+    near.layer.clearLayers();
+    var counts = { all: near.items.length };
+    near.items.forEach(function (x) { counts[x.cat] = (counts[x.cat] || 0) + 1; });
+    var chips = '<button class="chip" type="button" data-f="all" aria-pressed="' + (near.filter === "all") + '">All ' + counts.all + "</button>";
+    Object.keys(CATS).forEach(function (k) { if (counts[k]) chips += '<button class="chip" type="button" data-f="' + k + '" aria-pressed="' + (near.filter === k) + '">' + CATS[k].label + " " + counts[k] + "</button>"; });
+    $("nbChips").innerHTML = chips;
+    var shown = near.items.filter(function (x) { return near.filter === "all" || x.cat === near.filter; }).slice(0, 40), html = "";
+    shown.forEach(function (x, i) {
+      var label = x.name || TYPE_TEXT[x.shop || x.amenity] || "Place", dist = x.d < 1 ? Math.round(x.d * 1000) + " m" : x.d.toFixed(1) + " km";
+      var m = L.circleMarker([x.lat, x.lon], { radius: 8, color: "#fff", weight: 2, fillColor: CATS[x.cat].color, fillOpacity: 1 }).addTo(near.layer);
+      m.bindPopup('<div class="pop-name">' + esc(label) + '</div><div class="pop-meta">' + esc(TYPE_TEXT[x.shop || x.amenity] || "") + " · " + dist + '</div>' +
+        '<div class="pop-links"><a href="https://www.google.com/maps/search/?api=1&query=' + x.lat + "," + x.lon + '" target="_blank" rel="noopener">Google Maps</a>' +
+        '<a href="https://www.google.com/maps/dir/?api=1&destination=' + x.lat + "," + x.lon + '" target="_blank" rel="noopener">Directions</a></div>');
+      x._m = m;
+      html += '<div class="item" data-nb="' + i + '"><span class="dot" style="background:' + CATS[x.cat].color + '"></span><div><div class="name">' + esc(label) +
+        '</div><div class="meta">' + esc(TYPE_TEXT[x.shop || x.amenity] || "") + " · " + dist + "</div></div></div>";
+    });
+    near._shown = shown;
+    $("nbList").innerHTML = html || '<div class="note">Nothing mapped here yet. OpenStreetMap is thinner in remote areas, so try Google Maps search.</div>';
+    $("nbSrc").textContent = "Data: OpenStreetMap contributors" + (near.cached ? " (saved copy, you are offline)" : "") + ". Shops and hours may be out of date.";
+  }
+  $("nbChips").addEventListener("click", function (e) { var b = e.target.closest("[data-f]"); if (b) { near.filter = b.getAttribute("data-f"); renderNearby(); } });
+  $("nbList").addEventListener("click", function (e) {
+    var r = e.target.closest("[data-nb]"); if (!r) return;
+    var x = near._shown[+r.getAttribute("data-nb")];
+    if (x && x._m) {
+      // Put the place in the middle of the map area left uncovered by the results card.
+      var z = Math.max(map.getZoom(), 17), c = map.project([x.lat, x.lon], z).add([0, $("nearby").offsetHeight / 2]);
+      map.setView(map.unproject(c, z), z, { animate: false });
+      x._m.openPopup();
+    }
+  });
+  $("nbClose").addEventListener("click", function () { $("nearby").hidden = true; near.layer.clearLayers(); });
+  map.on("popupopen", function (e) {
+    var a = e.popup.getElement() && e.popup.getElement().querySelector(".nearby-link");
+    if (a) a.addEventListener("click", function (ev) { ev.preventDefault(); var p = pinById[a.getAttribute("data-id")]; showNearby(p.lat, p.lon, p.name); });
+  });
+  var NearCtl = L.Control.extend({
+    options: { position: "bottomright" },
+    onAdd: function () {
+      var b = L.DomUtil.create("button", "gps-btn"); b.type = "button"; b.title = "What's nearby"; b.setAttribute("aria-label", "What's nearby");
+      b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 8l1.5-4h13L20 8M4 8h16M5 8v12h14V8M9.5 20v-6h5v6"/></svg>';
+      L.DomEvent.disableClickPropagation(b);
+      L.DomEvent.on(b, "click", function () {
+        if (gps.last && gps.follow) showNearby(gps.last[0], gps.last[1], "you");
+        else { var c = map.getCenter(); showNearby(c.lat, c.lng, "map centre"); }
+      });
+      return b;
+    }
+  });
+  new NearCtl().addTo(map);
 
   /* ---------- offline downloads ---------- */
   var busy = false;
