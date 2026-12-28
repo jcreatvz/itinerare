@@ -256,7 +256,7 @@
   function toast(msg) { var el = $("toast"); el.textContent = msg; el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.hidden = true; }, 5500); }
 
   /* ---------- map ---------- */
-  var APP_VERSION = "2026-12-28b";
+  var APP_VERSION = "2026-12-28c";
   var themePref = "auto";
   try { themePref = localStorage.getItem("ph-theme") || "auto"; } catch (e) {}
   var dark = themePref === "dark" || (themePref === "auto" && !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches));
@@ -1044,6 +1044,7 @@
   $("themeBtn").addEventListener("click", function () {
     var next = THEMES[(THEMES.indexOf(themePref) + 1) % THEMES.length];
     try { localStorage.setItem("ph-theme", next); } catch (e) {}
+    saveView();
     location.reload();   // the map style is chosen at load, so reload to apply it
   });
   $("ver").textContent = APP_VERSION;
@@ -1052,6 +1053,7 @@
     $("opMsg").textContent = "Updating…";
     try { if (window.caches) { (await caches.keys()).filter(function (k) { return /^ph-trip-app-/.test(k); }).forEach(function (k) { caches["delete"](k); }); } } catch (e) {}
     try { var reg = await navigator.serviceWorker.getRegistration(); if (reg) await reg.update(); } catch (e) {}
+    saveView();
     location.reload();
   });
   // Reset: remove the service worker, every cache (including downloaded maps) and saved settings.
@@ -1068,6 +1070,26 @@
   loadUser();   // pulls family photos when online
   var mh = /map=(\d+(?:\.\d+)?)\/(-?[\d.]+)\/(-?[\d.]+)/.exec(location.hash);   // e.g. #map=15/10.2935/123.902
   if (mh) map.setView([+mh[2], +mh[3]], +mh[1], { animate: false });
+  restoreView();
+
+  // Keep your place across a reload (theme switch, Update app): map position and zoom, region, tab and drawer.
+  function saveView() {
+    try {
+      var c = map.getCenter();
+      sessionStorage.setItem("ph-view", JSON.stringify({ lat: c.lat, lon: c.lng, z: map.getZoom(), region: state.region, tab: state.tab, sel: state.selRoute, open: mainEl.classList.contains("open") }));
+    } catch (e) {}
+  }
+  function restoreView() {
+    var v = null;
+    try { v = JSON.parse(sessionStorage.getItem("ph-view") || "null"); sessionStorage.removeItem("ph-view"); } catch (e) {}
+    if (!v) return;
+    state.region = v.region || "All"; state.selRoute = v.sel || null;
+    Array.prototype.forEach.call(chipWrap.children, function (c) { c.setAttribute("aria-pressed", c.textContent === state.region ? "true" : "false"); });
+    setTab(v.tab || "places");
+    render(false);
+    map.setView([v.lat, v.lon], v.z, { animate: false });
+    if (isMobile()) setDrawer(!!v.open, false);
+  }
 
   if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
     navigator.serviceWorker.register("sw.js").catch(function () {});
