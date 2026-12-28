@@ -72,7 +72,8 @@
   .leaflet-popup-content { font: 14px/1.4 system-ui, sans-serif; color: #1d2a30; }
   .pop-name { font-weight: 600; }
   .pop-meta { color: #666; font-size: 12.5px; margin: 2px 0 6px; }
-  .pop-links a { margin-right: 10px; color: #0b6e8f; }
+  .pop-links { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+  .pop-links a { color: #0b6e8f; white-space: nowrap; }
   .gps-btn { width: 44px; height: 44px; border-radius: 50%; border: 2px solid rgba(0,0,0,.2); background: #fff; display: grid; place-items: center; cursor: pointer; box-shadow: 0 1px 5px rgba(0,0,0,.35); }
   .gps-btn svg { width: 22px; height: 22px; fill: none; stroke: #555; stroke-width: 2; }
   .gps-btn.on svg { stroke: #1a73e8; }
@@ -92,6 +93,17 @@
   .op-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
   .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 10px; }
   .bar > i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+  .pop-img { width: 100%; max-width: 240px; height: 150px; object-fit: cover; border-radius: 8px; display: block; margin-bottom: 3px; cursor: zoom-in; background: #ddd; }
+  .credit { font-size: 10.5px; color: #777; margin-bottom: 6px; line-height: 1.3; }
+  .credit a { color: #777; }
+  .pop-thumbs { display: flex; gap: 4px; flex-wrap: wrap; margin: 2px 0 6px; }
+  .pop-thumbs img { width: 56px; height: 56px; object-fit: cover; border-radius: 6px; cursor: zoom-in; background: #ddd; }
+  #lightbox { position: fixed; inset: 0; z-index: 2600; background: rgba(0,0,0,.88); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px; }
+  #lightbox[hidden] { display: none; }
+  #lightbox img { max-width: 100%; max-height: 72vh; border-radius: 10px; }
+  #lightbox .cap { color: #ddd; font-size: 12px; text-align: center; max-width: 520px; }
+  #lightbox .cap a { color: #9cc9ff; }
+  .op input[type="password"] { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font: inherit; margin: 4px 0 2px; }
   .cmp { display: flex; flex-direction: row-reverse; align-items: center; gap: 8px; }
   .cmp .hdg { background: #1d2a30; color: #fff; border-radius: 8px; padding: 4px 8px; font-size: 12px; font-weight: 600; white-space: nowrap; }
   .cmp .hdg[hidden] { display: none; }
@@ -180,6 +192,14 @@
       <button class="btn primary" id="opUpdate" type="button">Update app</button>
       <button class="btn" id="opReset" type="button">Reset everything</button>
     </div>
+    <h2 style="margin-top:18px" id="tokHead">Photo editing</h2>
+    <p>Family can add photos to places. Paste the access token once on each phone. It stops working on Mar 31, 2027. Photos are public on GitHub, so skip faces, kids and anything private.</p>
+    <input id="tokIn" type="password" placeholder="Paste access token" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="op-actions">
+      <button class="btn primary" id="tokSave" type="button">Save token</button>
+      <button class="btn" id="tokClear" type="button">Remove token</button>
+    </div>
+    <p id="tokMsg"></p>
   </div>
 </div>
 <div id="nearby" hidden>
@@ -188,6 +208,12 @@
   <div id="nbList"></div>
   <div class="nb-src" id="nbSrc"></div>
 </div>
+<div id="lightbox" hidden>
+  <img id="lbImg" alt="">
+  <div class="cap" id="lbCap"></div>
+  <div class="op-actions"><button class="btn" id="lbDel" type="button" hidden>Delete this photo</button><button class="btn primary" id="lbClose" type="button">Close</button></div>
+</div>
+<input type="file" id="photoIn" accept="image/*" hidden>
 <div id="toast" hidden></div>
 
 <script src="vendor/leaflet.js"></script>
@@ -196,6 +222,7 @@
 <script src="basemap.js"></script>
 <script src="tiles/manifest.js"></script>
 <script src="pins.js"></script>
+<script src="photos.js"></script>
 <script src="routes.js"></script>
 <script>
 (function () {
@@ -229,7 +256,7 @@
   function toast(msg) { var el = $("toast"); el.textContent = msg; el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.hidden = true; }, 5500); }
 
   /* ---------- map ---------- */
-  var APP_VERSION = "2026-12-28a";
+  var APP_VERSION = "2026-12-28b";
   var themePref = "auto";
   try { themePref = localStorage.getItem("ph-theme") || "auto"; } catch (e) {}
   var dark = themePref === "dark" || (themePref === "auto" && !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches));
@@ -334,12 +361,13 @@
     });
   }
   function popup(p) {
-    return '<div class="pop-name">' + esc(p.name) + '</div>' +
+    return photoHtml(p) + '<div class="pop-name">' + esc(p.name) + '</div>' +
       '<div class="pop-meta">' + esc(p.region) + " · " + esc(fmtDate(p.date)) + (p.note ? "<br>" + esc(p.note) : "") +
       (p.verify ? "<br><em>Position approximate, check in Google Maps</em>" : "") + "</div>" +
       '<div class="pop-links"><a href="' + gmapsPlaceUrl(p) + '" target="_blank" rel="noopener">Google Maps</a>' +
       '<a href="' + gmapsDir(p) + '" target="_blank" rel="noopener">Directions</a>' +
-      '<a href="#" class="nearby-link" data-id="' + p.id + '">Nearby</a></div>';
+      '<a href="#" class="nearby-link" data-id="' + p.id + '">Nearby</a>' +
+      '<a href="#" class="addphoto-link" data-id="' + p.id + '">Add photo</a></div>';
   }
 
   function setLabels() {
@@ -437,7 +465,7 @@
     markerLayer.clearLayers(); markers = {};
     var shown = pins.filter(visiblePin);
     shown.forEach(function (p) {
-      var m = L.marker([p.lat, p.lon], { icon: icon(p), title: p.name }).bindPopup(popup(p));
+      var m = L.marker([p.lat, p.lon], { icon: icon(p), title: p.name }).bindPopup(popup(p), { maxWidth: 260 });
       m.addTo(markerLayer); markers[p.id] = m;
     });
     setLabels();
@@ -746,8 +774,10 @@
   });
   $("nbClose").addEventListener("click", function () { $("nearby").hidden = true; near.layer.clearLayers(); });
   map.on("popupopen", function (e) {
-    var a = e.popup.getElement() && e.popup.getElement().querySelector(".nearby-link");
+    var el = e.popup.getElement(); if (!el) return;
+    var a = el.querySelector(".nearby-link");
     if (a) a.addEventListener("click", function (ev) { ev.preventDefault(); var p = pinById[a.getAttribute("data-id")]; showNearby(p.lat, p.lon, p.name); });
+    wirePhotos(e.popup, el);
   });
   var NearCtl = L.Control.extend({
     options: { position: "bottomright" },
@@ -763,6 +793,172 @@
     }
   });
   new NearCtl().addTo(map);
+
+  /* ---------- photos: bundled (Wikimedia Commons) plus family uploads (saved in the GitHub repo) ---------- */
+  var REPO = "jcreatvz/itinerare", BRANCH = "main";
+  var TOKEN_EXPIRES = new Date("2027-04-01T00:00:00");   // the family token works through Mar 31, 2027
+  var MAX_USER_PHOTOS = 6, MAX_BYTES = 200 * 1024;
+  var PHOTOS = window.PHOTOS || {};
+  var user = { photos: {} };
+  try { user = JSON.parse(localStorage.getItem("ph-user") || "") || user; } catch (e) {}
+  if (!user.photos) user.photos = {};
+  function slug(n) { return n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+  function rawUrl(path) { return "https://raw.githubusercontent.com/" + REPO + "/" + BRANCH + "/" + path; }
+  function getToken() {
+    var t = null; try { t = localStorage.getItem("ph-token"); } catch (e) {}
+    if (t && new Date() >= TOKEN_EXPIRES) { try { localStorage.removeItem("ph-token"); } catch (e) {} return null; }
+    return t;
+  }
+  function creditHtml(ph) {
+    return "Photo: " + esc(ph.author) + ", " + esc(ph.lic) + ' · <a href="' + esc(ph.src) + '" target="_blank" rel="noopener">Wikimedia Commons</a>';
+  }
+  function photoHtml(p) {
+    var s = slug(p.name), ph = PHOTOS[s], html = "";
+    if (ph) html += '<img class="pop-img" src="' + esc(ph.f) + '" alt="' + esc(p.name) + '" data-lb="s:' + s + '"><div class="credit">' + creditHtml(ph) + "</div>";
+    var mine = user.photos[s] || [];
+    if (mine.length) html += '<div class="pop-thumbs">' + mine.map(function (x, i) { return '<img src="' + esc(rawUrl(x.f)) + '" alt="Family photo" data-lb="u:' + s + ":" + i + '">'; }).join("") + "</div>";
+    return html;
+  }
+  function wirePhotos(popup, el) {
+    if (el._phWired) return;   // one handler on the popup itself: Leaflet rebuilds the contents, so per-element handlers get lost
+    el._phWired = true;
+    el.addEventListener("click", function (ev) {
+      var t = ev.target.closest ? ev.target.closest("[data-lb], .addphoto-link") : null;
+      if (!t) return;
+      ev.preventDefault();
+      if (t.classList.contains("addphoto-link")) startAdd(pinById[t.getAttribute("data-id")]);
+      else openLightbox(t.getAttribute("data-lb"));
+    });
+  }
+
+  var lbKey = null;
+  function openLightbox(key) {
+    var parts = key.split(":"), s = parts[1], src, cap, canDel = false;
+    if (parts[0] === "s") { var ph = PHOTOS[s]; src = ph.f; cap = creditHtml(ph); }
+    else { var x = (user.photos[s] || [])[+parts[2]]; if (!x) return; src = rawUrl(x.f); cap = "Added by the family"; canDel = !!getToken(); }
+    lbKey = key; $("lbImg").src = src; $("lbCap").innerHTML = cap; $("lbDel").hidden = !canDel; $("lightbox").hidden = false;
+  }
+  function closeLightbox() { $("lightbox").hidden = true; $("lbImg").removeAttribute("src"); lbKey = null; }
+  $("lbClose").addEventListener("click", closeLightbox);
+  $("lightbox").addEventListener("click", function (e) { if (e.target === $("lightbox")) closeLightbox(); });
+
+  /* GitHub Contents API (writes need the family token; reads of this public repo do not) */
+  function b64utf8(s) { return btoa(unescape(encodeURIComponent(s))); }
+  function ghHeaders(json) { var h = { Accept: "application/vnd.github+json", Authorization: "Bearer " + getToken() }; if (json) h["Content-Type"] = "application/json"; return h; }
+  function ghUrl(path) { return "https://api.github.com/repos/" + REPO + "/contents/" + path; }
+  async function ghGet(path) {
+    var r = await fetch(ghUrl(path) + "?ref=" + BRANCH + "&_=" + Date.now(), { headers: ghHeaders(false), cache: "no-store" });
+    if (r.status === 404) return null;
+    if (!r.ok) throw new Error("GitHub " + r.status);
+    return r.json();
+  }
+  function ghPut(path, b64, msg, sha) {
+    var body = { message: msg, content: b64, branch: BRANCH }; if (sha) body.sha = sha;
+    return fetch(ghUrl(path), { method: "PUT", headers: ghHeaders(true), body: JSON.stringify(body) });
+  }
+  async function ghDelete(path, msg) {
+    var meta = await ghGet(path); if (!meta) return;
+    await fetch(ghUrl(path), { method: "DELETE", headers: ghHeaders(true), body: JSON.stringify({ message: msg, sha: meta.sha, branch: BRANCH }) });
+  }
+  async function updateUser(mutator) {   // read, change and write data/user.json, retrying if someone else saved at the same moment
+    for (var i = 0; i < 4; i++) {
+      var meta = await ghGet("data/user.json"), cur = { photos: {} };
+      if (meta) { try { cur = JSON.parse(decodeURIComponent(escape(atob(meta.content.replace(/\n/g, ""))))); } catch (e) {} }
+      if (!cur.photos) cur.photos = {};
+      mutator(cur);
+      var r = await ghPut("data/user.json", b64utf8(JSON.stringify(cur, null, 1) + "\n"), "Update family photos", meta && meta.sha);
+      if (r.ok) return cur;
+      if (r.status !== 409 && r.status !== 422) throw new Error(r.status === 401 || r.status === 403 ? "the token was rejected or has expired" : "GitHub " + r.status);
+    }
+    throw new Error("busy, please try again");
+  }
+  async function loadUser() {
+    try {
+      var h = { Accept: "application/vnd.github.raw+json" }, t = getToken(); if (t) h.Authorization = "Bearer " + t;
+      var r = await fetch(ghUrl("data/user.json") + "?ref=" + BRANCH + "&_=" + Date.now(), { headers: h, cache: "no-store" });
+      var j = r.status === 404 ? { photos: {} } : r.ok ? await r.json() : null;
+      if (!j) return;
+      if (!j.photos) j.photos = {};
+      if (JSON.stringify(j) === JSON.stringify(user)) return;
+      user = j; try { localStorage.setItem("ph-user", JSON.stringify(j)); } catch (e) {}
+      render(false);
+    } catch (e) { /* offline: keep the saved copy */ }
+  }
+
+  async function shrink(file) {   // JPEG, longest side 1280 px or less, 200 KB or less
+    var bmp = await createImageBitmap(file), max = 1280;
+    for (var pass = 0; pass < 4; pass++) {
+      var sc = Math.min(1, max / Math.max(bmp.width, bmp.height)), cv = document.createElement("canvas");
+      cv.width = Math.round(bmp.width * sc); cv.height = Math.round(bmp.height * sc);
+      cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height);
+      for (var q = 0.8; q >= 0.39; q -= 0.1) {
+        var b = await new Promise(function (res) { cv.toBlob(res, "image/jpeg", q); });
+        if (b && b.size <= MAX_BYTES) return b;
+      }
+      max = Math.round(max * 0.75);
+    }
+    throw new Error("that photo can't be shrunk enough");
+  }
+  function blobToB64(b) { return new Promise(function (res, rej) { var fr = new FileReader(); fr.onload = function () { res(String(fr.result).split(",")[1]); }; fr.onerror = rej; fr.readAsDataURL(b); }); }
+
+  var addFor = null;
+  function openPanel(scrollTo) {
+    $("offlinePanel").hidden = false;
+    try { refreshPanel(); } catch (e) {}
+    tokStatus();
+    if (scrollTo && $(scrollTo)) $(scrollTo).scrollIntoView();
+  }
+  function startAdd(p) {
+    if (!getToken()) { toast("Photo editing is off. Paste the family token in Offline maps first."); openPanel("tokHead"); return; }
+    if ((user.photos[slug(p.name)] || []).length >= MAX_USER_PHOTOS) { toast("This place already has " + MAX_USER_PHOTOS + " family photos. Delete one first."); return; }
+    addFor = p; $("photoIn").value = ""; $("photoIn").click();
+  }
+  async function addPhoto(p, file) {
+    var s = slug(p.name), ts = Date.now(), path = "photos/u/" + s + "/" + ts + ".jpg";
+    var b64 = await blobToB64(await shrink(file));
+    var r = await ghPut(path, b64, "Add family photo for " + p.name);
+    if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? "the token was rejected or has expired" : "GitHub " + r.status);
+    try { user = await updateUser(function (cur) { (cur.photos[s] = cur.photos[s] || []).push({ f: path, t: ts }); }); }
+    catch (e) { try { await ghDelete(path, "Remove unused photo"); } catch (e2) {} throw e; }
+    try { localStorage.setItem("ph-user", JSON.stringify(user)); } catch (e) {}
+    render(false); if (markers[p.id]) markers[p.id].openPopup();
+  }
+  $("photoIn").addEventListener("change", async function () {
+    var f = this.files && this.files[0], p = addFor; addFor = null;
+    if (!f || !p) return;
+    toast("Uploading…");
+    try { await addPhoto(p, f); toast("Photo added. Others see it within a few minutes."); }
+    catch (e) { toast("Could not add the photo: " + e.message); }
+  });
+  $("lbDel").addEventListener("click", async function () {
+    if (!lbKey) return;
+    var parts = lbKey.split(":"), s = parts[1], x = (user.photos[s] || [])[+parts[2]];
+    if (!x || !window.confirm("Delete this photo for everyone?")) return;
+    try {
+      user = await updateUser(function (cur) { cur.photos[s] = (cur.photos[s] || []).filter(function (y) { return y.f !== x.f; }); if (!cur.photos[s].length) delete cur.photos[s]; });
+      try { await ghDelete(x.f, "Delete family photo"); } catch (e) {}
+      try { localStorage.setItem("ph-user", JSON.stringify(user)); } catch (e) {}
+      closeLightbox(); render(false); toast("Photo deleted.");
+    } catch (e) { toast("Could not delete: " + e.message); }
+  });
+
+  function tokStatus() { $("tokMsg").textContent = getToken() ? "Photo editing is on for this phone until Mar 31, 2027." : "Photo editing is off on this phone."; }
+  $("offlineBtn").addEventListener("click", tokStatus);
+  $("tokSave").addEventListener("click", async function () {
+    var t = $("tokIn").value.trim(); if (!t) return;
+    $("tokMsg").textContent = "Checking…";
+    try {
+      var r = await fetch("https://api.github.com/repos/" + REPO, { headers: { Authorization: "Bearer " + t, Accept: "application/vnd.github+json" } });
+      if (r.status === 401) throw new Error("GitHub rejected that token. It may be wrong or expired.");
+      var j = r.ok ? await r.json() : {};
+      localStorage.setItem("ph-token", t); $("tokIn").value = "";
+      $("tokMsg").textContent = (j.permissions && j.permissions.push === false)
+        ? "Saved, but this token looks read-only. Create one with Contents: Read and write."
+        : "Saved. Photo editing is on until Mar 31, 2027.";
+      loadUser();
+    } catch (e) { $("tokMsg").textContent = e.message || "Could not check the token."; }
+  });
+  $("tokClear").addEventListener("click", function () { try { localStorage.removeItem("ph-token"); } catch (e) {} tokStatus(); });
 
   /* ---------- offline downloads ---------- */
   var busy = false;
@@ -822,6 +1018,7 @@
         await downloadFile(M.files[k], function () { n++; $("opBar").style.width = Math.round(n / total * 100) + "%"; $("opMsg").textContent = "Downloading… " + Math.round(n / total * 100) + "%"; });
         await refreshPanel();
       }
+      await Promise.all(Object.keys(PHOTOS).map(function (k) { return fetch(PHOTOS[k].f).catch(function () {}); }));   // photos too
       $("opBar").style.width = "100%";
       $("opMsg").textContent = "Done. The street maps now work offline.";
     } catch (e) { $("opMsg").textContent = e.message; }
@@ -868,6 +1065,7 @@
 
   render(true);
   setTab("places");
+  loadUser();   // pulls family photos when online
   var mh = /map=(\d+(?:\.\d+)?)\/(-?[\d.]+)\/(-?[\d.]+)/.exec(location.hash);   // e.g. #map=15/10.2935/123.902
   if (mh) map.setView([+mh[2], +mh[3]], +mh[1], { animate: false });
 
