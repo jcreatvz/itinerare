@@ -840,10 +840,10 @@ window.PINS = [
   "region": "Cebu",
   "date": "2027-01-30",
   "type": "stay",
-  "name": "Stay: Laguno St, Moalboal",
-  "note": "Jan 30 night. Airbnb on Laguno St in town. Exact house position approximate, check the listing",
-  "lat": 9.937129,
-  "lon": 123.3918841,
+  "name": "Stay: Bamboo Bungalow, Moalboal",
+  "note": "Jan 30 night. Airbnb: traditional bamboo bungalow, Guest favourite, 4.8 stars, sleeps 4. Near White Beach, about 4 km north of Panagsama. Airbnb shows an approximate spot, the exact address comes after booking",
+  "lat": 9.9794,
+  "lon": 123.3735,
   "verify": true
  },
  {

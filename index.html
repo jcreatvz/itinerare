@@ -61,6 +61,9 @@
   .dot { width: 12px; height: 12px; border-radius: 50%; margin-top: 4px; flex: none; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--line); }
   .item.done .name { text-decoration: line-through; color: var(--muted); }
   .item .name { font-weight: 500; }
+  .item { touch-action: manipulation; }
+  .op textarea { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font: inherit; margin: 4px 0 2px; resize: vertical; }
+  .nt { white-space: pre-wrap; font-size: 13px; line-height: 1.35; margin: 0 0 6px; padding: 6px 8px; border-radius: 6px; background: color-mix(in srgb, var(--accent) 12%, transparent); }
   .lk-toggle { border: 0; background: none; color: var(--accent); padding: 3px 0 0; font-size: 12.5px; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
   .lks { margin-top: 3px; padding: 2px 0 2px 8px; border-left: 2px solid var(--line); }
   .lks a { display: block; font-size: 12.5px; padding: 3px 0; color: var(--accent); word-break: break-word; line-height: 1.3; }
@@ -100,8 +103,8 @@
   .me { width: 18px; height: 18px; border-radius: 50%; background: #1a73e8; border: 3px solid #fff; box-shadow: 0 0 0 2px rgba(26,115,232,.35), 0 1px 4px rgba(0,0,0,.5); }
   #toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #1d2a30; color: #fff; padding: 8px 14px; border-radius: 8px; font-size: 13px; z-index: 3000; max-width: 90vw; }
   #toast[hidden] { display: none; }
-  #offlinePanel, #siteDlg { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 2500; display: grid; place-items: center; padding: 16px; }
-  #offlinePanel[hidden], #siteDlg[hidden] { display: none; }
+  #offlinePanel, #siteDlg, #noteDlg { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 2500; display: grid; place-items: center; padding: 16px; }
+  #offlinePanel[hidden], #siteDlg[hidden], #noteDlg[hidden] { display: none; }
   .op { background: var(--panel); color: var(--ink); border-radius: 12px; width: min(520px, 100%); max-height: 90vh; overflow: auto; padding: 16px; }
   .op h2 { margin: 0 0 6px; font-size: 17px; }
   .op p { margin: 4px 0 10px; font-size: 13px; color: var(--muted); }
@@ -194,6 +197,19 @@
   </button>
 </main>
 
+<div id="noteDlg" hidden>
+  <div class="op" role="dialog" aria-label="Note">
+    <h2>Note</h2>
+    <p id="noteFor"></p>
+    <textarea id="noteText" rows="7" maxlength="2000" placeholder="Write a note for this card"></textarea>
+    <p id="noteMsg"></p>
+    <div class="op-actions">
+      <button class="btn primary" id="noteSave" type="button">Save</button>
+      <button class="btn" id="noteDel" type="button">Delete note</button>
+      <button class="btn" id="noteCancel" type="button">Cancel</button>
+    </div>
+  </div>
+</div>
 <div id="siteDlg" hidden>
   <div class="op" role="dialog" aria-label="Edit header">
     <h2>Edit header</h2>
@@ -234,7 +250,7 @@
       <button class="btn" id="opReset" type="button">Reset everything</button>
     </div>
     <h2 style="margin-top:18px" id="tokHead">Photo editing</h2>
-    <p>Family can add photos to places. Paste the access token once on each phone. It stops working on Mar 31, 2027. Photos are public on GitHub, so skip faces, kids and anything private.</p>
+    <p>Family can add photos to places, edit the header, and write notes by double-tapping any card. Paste the access token once on each phone. It stops working on Mar 31, 2027. Photos are public on GitHub, so skip faces, kids and anything private.</p>
     <input id="tokIn" type="password" placeholder="Paste access token" autocomplete="off" autocapitalize="off" spellcheck="false">
     <div class="op-actions">
       <button class="btn primary" id="tokSave" type="button">Save token</button>
@@ -288,6 +304,8 @@
   function load() { try { return JSON.parse(localStorage.getItem("ph-done") || "{}"); } catch (e) { return {}; } }
   function save(v) { try { localStorage.setItem("ph-done", JSON.stringify(v)); } catch (e) {} }
   var done = load();
+  var notes = {};   // text notes on cards, saved in the repo (data/notes.json) with the family token
+  try { notes = JSON.parse(localStorage.getItem("ph-notes") || "{}") || {}; } catch (e) {}
   // The trip day by day (itinerary.js). A place can be visited on several days, so each visit has its own tick.
   var itin = window.ITIN || [], visits = {}, routeDay = {};
   itin.forEach(function (d, di) {
@@ -316,7 +334,7 @@
   function toast(msg) { var el = $("toast"); el.textContent = msg; el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.hidden = true; }, 5500); }
 
   /* ---------- map ---------- */
-  var APP_VERSION = "2026-12-29c";
+  var APP_VERSION = "2026-12-29d";
   var themePref = "auto";
   try { themePref = localStorage.getItem("ph-theme") || "auto"; } catch (e) {}
   var dark = themePref === "dark" || (themePref === "auto" && !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches));
@@ -497,10 +515,12 @@
   var openLinks = {};   // which "Links" panels are open, kept across redraws
   function linkAttrs(u) { return /^https?:/.test(u) ? ' target="_blank" rel="noopener"' : ""; }
   function linksHtml(list, key) {
-    if (!list || !list.length) return "";
-    var o = !!openLinks[key];
-    return '<button class="lk-toggle" type="button" data-lk="' + esc(key) + '" aria-expanded="' + o + '">' + (o ? "Hide links" : "Links (" + list.length + ")") + "</button>" +
-      '<div class="lks"' + (o ? "" : " hidden") + ">" + list.map(function (l) { return '<a href="' + esc(l[1]) + '"' + linkAttrs(l[1]) + ">" + esc(l[0]) + "</a>"; }).join("") + "</div>";
+    var nt = notes[key] && notes[key].t, n = list ? list.length : 0;
+    if (!n && !nt) return "";
+    var o = !!openLinks[key], lbl = (n ? "Links (" + n + ")" : "") + (n && nt ? " + note" : nt ? "Note" : "");
+    return '<button class="lk-toggle" type="button" data-lk="' + esc(key) + '" data-lbl="' + esc(lbl) + '" aria-expanded="' + o + '">' + (o ? "Hide" : esc(lbl)) + "</button>" +
+      '<div class="lks"' + (o ? "" : " hidden") + ">" + (nt ? '<div class="nt">' + esc(nt) + "</div>" : "") +
+      (list || []).map(function (l) { return '<a href="' + esc(l[1]) + '"' + linkAttrs(l[1]) + ">" + esc(l[0]) + "</a>"; }).join("") + "</div>";
   }
   function placeRow(p, key, note, isDone, extra) {
     return '<div class="item' + (isDone ? " done" : "") + (extra || "") + '" data-id="' + p.id + '">' +
@@ -636,7 +656,7 @@
     if (lt) {
       var k = lt.getAttribute("data-lk"), panel = lt.nextElementSibling, open = panel.hidden;   // hidden now means it is about to open
       panel.hidden = !open; openLinks[k] = open; lt.setAttribute("aria-expanded", String(open));
-      lt.textContent = open ? "Hide links" : "Links (" + panel.children.length + ")";
+      lt.textContent = open ? "Hide" : lt.getAttribute("data-lbl");
       return;
     }
     if (e.target.closest(".lks")) return;
@@ -646,12 +666,20 @@
     if (rr) { if (e.target.closest("a")) return; selectRoute(rr.getAttribute("data-route"), false); return; }
     var row = e.target.closest(".item");
     if (!row) return;
+    var kEl = row.querySelector("[data-done]"), nk = kEl && kEl.getAttribute("data-done");
+    if (nk && tapKey === nk) { clearTimeout(tapT); tapKey = null; openNote(nk, row); return; }   // second tap on the same card: write a note
+    tapKey = nk; clearTimeout(tapT);
+    tapT = setTimeout(function () { tapKey = null; goToRow(row); }, nk ? 320 : 0);   // wait briefly in case a second tap follows
+  });
+  var tapT = null, tapKey = null;
+  function goToRow(row) {
     var m = markers[row.getAttribute("data-id")];
     if (m) {
       map.setView(m.getLatLng(), Math.max(map.getZoom(), 14)); m.openPopup();
       if (isMobile()) setDrawer(false, false);   // show the map so the place is visible
     }
-  });
+  }
+  $("list").addEventListener("mousedown", function (e) { if (e.detail > 1 && e.target.closest(".item")) e.preventDefault(); });   // no word selection on a double click
 
   /* ---------- GPS ---------- */
   var gps = { watch: null, follow: false, marker: null, circle: null, last: null, btn: null };
@@ -1075,7 +1103,7 @@
       $("tokMsg").textContent = (j.permissions && j.permissions.push === false)
         ? "Saved, but this token looks read-only. Create one with Contents: Read and write."
         : "Saved. Photo editing is on until Mar 31, 2027.";
-      loadUser(); refreshSiteEdit();
+      loadUser(); refreshSiteEdit(); loadNotes();
     } catch (e) { $("tokMsg").textContent = e.message || "Could not check the token."; }
   });
   $("tokClear").addEventListener("click", function () { try { localStorage.removeItem("ph-token"); } catch (e) {} tokStatus(); refreshSiteEdit(); });
@@ -1159,7 +1187,55 @@
     } catch (e) { $("siteMsg").textContent = "Could not save: " + e.message; }
     $("siteSave").disabled = false;
   });
-  applySite(); refreshSiteEdit(); loadSite();
+  applySite(); refreshSiteEdit(); loadSite(); loadNotes();
+
+  /* ---------- notes on cards: double-tap a card (needs the family token) ---------- */
+  var noteKey = null;
+  function persistNotes() { try { localStorage.setItem("ph-notes", JSON.stringify(notes)); } catch (e) {} }
+  function openNote(key, row) {
+    if (!getToken()) { toast("Notes need the family token. Paste it in Offline maps first."); return; }
+    var nm = row.querySelector(".name");
+    noteKey = key; $("noteFor").textContent = nm && nm.firstChild ? nm.firstChild.textContent.trim() : "";
+    $("noteText").value = (notes[key] && notes[key].t) || ""; $("noteMsg").textContent = "";
+    $("noteDel").hidden = !notes[key]; $("noteDlg").hidden = false;
+    setTimeout(function () { $("noteText").focus(); }, 60);
+  }
+  async function updateNotesJson(mutator) {
+    for (var i = 0; i < 4; i++) {
+      var meta = await ghGet("data/notes.json"), cur = {};
+      if (meta) { try { cur = JSON.parse(decodeURIComponent(escape(atob(meta.content.replace(/\n/g, ""))))); } catch (e) {} }
+      if (!cur.notes) cur.notes = {};
+      mutator(cur);
+      var r = await ghPut("data/notes.json", b64utf8(JSON.stringify(cur, null, 1) + "\n"), "Update notes", meta && meta.sha);
+      if (r.ok) return cur;
+      if (r.status !== 409 && r.status !== 422) throw new Error(r.status === 401 || r.status === 403 ? "the token was rejected or has expired" : "GitHub " + r.status);
+    }
+    throw new Error("busy, please try again");
+  }
+  async function saveNote(text) {
+    var key = noteKey;
+    $("noteSave").disabled = $("noteDel").disabled = true; $("noteMsg").textContent = "Saving…";
+    try {
+      var cur = await updateNotesJson(function (c) { if (text) c.notes[key] = { t: text, ts: Date.now() }; else delete c.notes[key]; });
+      notes = cur.notes || {}; persistNotes();
+      if (text) openLinks[key] = true;
+      $("noteDlg").hidden = true; render(false); toast(text ? "Note saved." : "Note removed.");
+    } catch (e) { $("noteMsg").textContent = "Could not save: " + e.message; }
+    $("noteSave").disabled = $("noteDel").disabled = false;
+  }
+  $("noteSave").addEventListener("click", function () { saveNote($("noteText").value.trim()); });
+  $("noteDel").addEventListener("click", function () { if (window.confirm("Delete this note for everyone?")) saveNote(""); });
+  $("noteCancel").addEventListener("click", function () { $("noteDlg").hidden = true; });
+  async function loadNotes() {
+    try {
+      var hd = { Accept: "application/vnd.github.raw+json" }, t = getToken(); if (t) hd.Authorization = "Bearer " + t;
+      var r = await fetch(ghUrl("data/notes.json") + "?ref=" + BRANCH + "&_=" + Date.now(), { headers: hd, cache: "no-store" });
+      if (!r.ok) return;   // 404 means nobody has written a note yet
+      var nn = (await r.json()).notes || {};
+      if (JSON.stringify(nn) === JSON.stringify(notes)) return;
+      notes = nn; persistNotes(); render(false);
+    } catch (e) { /* offline: keep the saved copy */ }
+  }
 
   /* ---------- offline downloads ---------- */
   var busy = false;

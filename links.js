@@ -71,7 +71,7 @@ function stayLinks(airbnbSlug, bookingName, ci, co, label) {
 }
 window.PIN_LINKS = {
   "Stay area: Cebu Business Park": stayLinks("Cebu-Business-Park--Cebu-City--Philippines", "Cebu Business Park, Cebu City", "2027-01-28", "2027-01-30", "Cebu City, Jan 28 to 30"),
-  "Stay: Laguno St, Moalboal": stayLinks("Moalboal--Cebu--Philippines", "Moalboal, Cebu", "2027-01-30", "2027-01-31", "Moalboal, Jan 30 to 31"),
+  "Stay: Bamboo Bungalow, Moalboal": [["Your Airbnb: Traditional Native Bamboo Bungalow, Guest favourite (dates Jan 30 to 31)", "https://www.airbnb.ca/rooms/1621386230790704532?adults=3&infants=1&check_in=2027-01-30&check_out=2027-01-31"]].concat(stayLinks("Moalboal--Cebu--Philippines", "Moalboal, Cebu", "2027-01-30", "2027-01-31", "Moalboal, Jan 30 to 31")),
   "Stay: Islandview Holiday Villas, Panglao": [["Your Airbnb: Islandview Holiday Villas, garden view (dates set Jan 31 to Feb 3)", "https://www.airbnb.ca/rooms/8431046?adults=3&infants=1&check_in=2027-01-31&check_out=2027-02-03"]].concat(stayLinks("Dumaluan--Panglao--Bohol--Philippines", "Dumaluan, Panglao, Bohol", "2027-01-31", "2027-02-03", "Dumaluan, Panglao, Jan 31 to Feb 3")),
   "Stay area: General Luna": stayLinks("General-Luna--Siargao--Philippines", "General Luna, Siargao", "2027-02-03", "2027-02-08", "General Luna, Feb 3 to 8"),
   "Stay area: Mactan airport hotels": stayLinks("Lapu-Lapu-City--Cebu--Philippines", "Mactan-Cebu International Airport", "2027-02-08", "2027-02-09", "near Cebu airport, Feb 8 to 9"),
