@@ -60,6 +60,11 @@ window.LK = {
     ["Philippine Airlines, Cebu to Coron (Busuanga)", "https://flights.philippineairlines.com/en/flights-from-cebu-to-coron-busuanga"],
     ["Cebgo twice daily Cebu to Busuanga (SunStar)", "https://www.sunstar.com.ph/bacolod/business/cebu-pacific-begins-twice-daily-cebu-busuanga-flights"],
     ["Cebu Pacific", "https://www.cebupacificair.com/"]],
+  elnidoAir: [
+    ["El Nido (Lio) Airport: flights and transfers (El Nido Insights)", "https://elnidoinsights.com/el-nido-lio-airport/"],
+    ["El Nido travel guide 2026: there is no Manila flight (Suroy)", "https://suroy.ph/el-nido-travel-guide/"],
+    ["El Nido Airport (Wikipedia)", "https://en.wikipedia.org/wiki/El_Nido_Airport"],
+    ["Cebu Pacific, which now sells the old AirSWIFT flights", "https://www.cebupacificair.com/"]],
   elnidoPps: [
     ["El Nido to Puerto Princesa Airport (12Go)", "https://12go.asia/en/travel/el-nido/puerto-princesa-airport/"],
     ["Vans from El Nido to Puerto Princesa (12Go)", "https://12go.asia/en/van/el-nido-hotel-transfer/puerto-princesa"],
@@ -118,7 +123,7 @@ window.PIN_LINKS = {
   "Siargao Airport": LK.cebSiargao,
   "Balicasag Island": LK.balicasag,
   "Taktak Falls": LK.taktak,
-  "El Nido Airport": LK.cebElNido,
+  "El Nido Airport": LK.elnidoAir.concat(LK.cebElNido.slice(2, 3)),
   "El Nido Port": LK.corElnidoFerry,
   "Puerto Princesa Airport": LK.elnidoPps.concat(LK.ppsManila).concat(LK.whyPps),
   "NAIA Airport": LK.eva.concat(LK.ppsManila.slice(0, 2)).concat(LK.whyPps.slice(0, 1)),

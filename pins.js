@@ -247,7 +247,7 @@ window.PINS = [
   "date": null,
   "type": "suggested",
   "name": "El Nido Airport",
-  "note": "Not used now: its flights go to Cebu and Clark, none to Manila's NAIA",
+  "note": "Not the plan now: its flights go to Cebu, Clark, Caticlan, Bohol and Coron, none to NAIA. A backup to the van: fly to Cebu, then to Manila",
   "lat": 11.2014877,
   "lon": 119.4183796,
   "verify": false

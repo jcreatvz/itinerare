@@ -47,14 +47,6 @@ window.PHOTOS={
   "page": "Philippine tarsier",
   "how": "wikipedia"
  },
- "chocolate-hills": {
-  "f": "photos/chocolate-hills.jpg",
-  "author": "Павел Бондарчук",
-  "lic": "CC BY 3.0",
-  "src": "https://commons.wikimedia.org/wiki/File:Bohol_-_panoramio_(1).jpg",
-  "page": "Bohol - panoramio (1).jpg",
-  "how": "nearby"
- },
  "baclayon-church": {
   "f": "photos/baclayon-church.jpg",
   "author": "Patrickroque01",
