@@ -61,6 +61,12 @@
   .dot { width: 12px; height: 12px; border-radius: 50%; margin-top: 4px; flex: none; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--line); }
   .item.done .name { text-decoration: line-through; color: var(--muted); }
   .item .name { font-weight: 500; }
+  .lk-toggle { border: 0; background: none; color: var(--accent); padding: 3px 0 0; font-size: 12.5px; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+  .lks { margin-top: 3px; padding: 2px 0 2px 8px; border-left: 2px solid var(--line); }
+  .lks a { display: block; font-size: 12.5px; padding: 3px 0; color: var(--accent); word-break: break-word; line-height: 1.3; }
+  .pop-det { margin: 6px 0 2px; font-size: 12px; }
+  .pop-det summary { cursor: pointer; color: #1a73e8; }
+  .pop-det a { display: block; padding: 2px 0; }
   .sugsec { margin-top: 22px; border-top: 4px double var(--line); background: color-mix(in srgb, var(--muted) 9%, transparent); }
   .sugtitle { padding: 12px 12px 2px; font-size: 13px; font-weight: 700; color: var(--muted); }
   .sugtitle span { display: block; font-size: 12px; font-weight: 400; margin-top: 2px; }
@@ -259,6 +265,7 @@
 <script src="pins.js"></script>
 <script src="photos.js"></script>
 <script src="routes.js"></script>
+<script src="links.js"></script>
 <script src="itinerary.js"></script>
 <script>
 (function () {
@@ -309,7 +316,7 @@
   function toast(msg) { var el = $("toast"); el.textContent = msg; el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.hidden = true; }, 5500); }
 
   /* ---------- map ---------- */
-  var APP_VERSION = "2026-12-29a";
+  var APP_VERSION = "2026-12-29b";
   var themePref = "auto";
   try { themePref = localStorage.getItem("ph-theme") || "auto"; } catch (e) {}
   var dark = themePref === "dark" || (themePref === "auto" && !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches));
@@ -418,6 +425,7 @@
     return photoHtml(p) + '<div class="pop-name">' + esc(p.name) + '</div>' +
       '<div class="pop-meta">' + esc(p.region) + " · " + esc(visits[p.id] ? visits[p.id].map(function (v) { return shortDate(v.date); }).join(", ") : "Suggested") + (p.note ? "<br>" + esc(p.note) : "") +
       (p.verify ? "<br><em>Position approximate, check in Google Maps</em>" : "") + "</div>" +
+      ((window.PIN_LINKS || {})[p.name] ? '<details class="pop-det"><summary>Links (' + window.PIN_LINKS[p.name].length + ")</summary>" + window.PIN_LINKS[p.name].map(function (l) { return '<a href="' + esc(l[1]) + '"' + linkAttrs(l[1]) + ">" + esc(l[0]) + "</a>"; }).join("") + "</details>" : "") +
       '<div class="pop-links"><a href="' + gmapsPlaceUrl(p) + '" target="_blank" rel="noopener">Google Maps</a>' +
       '<a href="' + gmapsDir(p) + '" target="_blank" rel="noopener">Directions</a>' +
       '<a href="#" class="nearby-link" data-id="' + p.id + '">Nearby</a>' +
@@ -486,12 +494,20 @@
     return parts.join(" · ");
   }
 
+  var openLinks = {};   // which "Links" panels are open, kept across redraws
+  function linkAttrs(u) { return /^https?:/.test(u) ? ' target="_blank" rel="noopener"' : ""; }
+  function linksHtml(list, key) {
+    if (!list || !list.length) return "";
+    var o = !!openLinks[key];
+    return '<button class="lk-toggle" type="button" data-lk="' + esc(key) + '" aria-expanded="' + o + '">' + (o ? "Hide links" : "Links (" + list.length + ")") + "</button>" +
+      '<div class="lks"' + (o ? "" : " hidden") + ">" + list.map(function (l) { return '<a href="' + esc(l[1]) + '"' + linkAttrs(l[1]) + ">" + esc(l[0]) + "</a>"; }).join("") + "</div>";
+  }
   function placeRow(p, key, note, isDone, extra) {
     return '<div class="item' + (isDone ? " done" : "") + (extra || "") + '" data-id="' + p.id + '">' +
       '<input type="checkbox" ' + (isDone ? "checked" : "") + ' aria-label="Mark done" data-done="' + key + '">' +
       '<span class="dot" style="background:' + (COLORS[p.type] || "#555") + '"></span>' +
       '<div><div class="name">' + esc(p.name) + (p.verify ? '<span class="badge">verify</span>' : "") + ' <span class="dist" data-dist="' + p.id + '"></span></div>' +
-      '<div class="meta">' + esc(note || p.type) + "</div></div></div>";
+      '<div class="meta">' + esc(note || p.type) + "</div>" + linksHtml((window.PIN_LINKS || {})[p.name], key) + "</div></div>";
   }
   function renderPlaces() {
     var hide = $("hideDone").checked, html = "";
@@ -505,11 +521,12 @@
         rows += placeRow(p, key, pl[1] || p.note, isDone);
       });
       // reminders follow the places; on days with no places they only show under All
-      if (rows || state.region === "All") (d.notes || []).forEach(function (t, i) {
+      if (rows || state.region === "All") (d.notes || []).forEach(function (n, i) {
+        var t = typeof n === "string" ? n : n.t, lk = typeof n === "string" ? null : n.links;
         var key = "r:" + d.date + ":" + i, isDone = !!done[key];
         if (hide && isDone) return;
         rows += '<div class="item remind' + (isDone ? " done" : "") + '"><input type="checkbox" ' + (isDone ? "checked" : "") + ' aria-label="Mark done" data-done="' + key + '">' +
-          '<span class="dot" style="background:#b45309;border-radius:3px"></span><div><div class="name">' + esc(t) + "</div></div></div>";
+          '<span class="dot" style="background:#b45309;border-radius:3px"></span><div><div class="name">' + esc(t) + "</div>" + linksHtml(lk, key) + "</div></div>";
       });
       if (rows) html += '<div class="day">' + esc(fmtDate(d.date) + " · " + d.title) + "</div>" + rows;
     });
@@ -547,6 +564,8 @@
         html += '<div class="legs">';
         r.legs.forEach(function (l, i) { html += "<div>" + esc(r.stops[i]) + " → " + esc(r.stops[i + 1]) + ": " + l.km + " km" + (l.min ? ", " + fmtDur(l.min) : "") + "</div>"; });
         html += "</div>";
+        var rl = (window.ROUTE_LINKS || {})[r.id];
+        if (rl && rl.length) html += '<div class="lks">' + rl.map(function (l) { return '<a href="' + esc(l[1]) + '"' + linkAttrs(l[1]) + ">" + esc(l[0]) + "</a>"; }).join("") + "</div>";
         if (r.mode === "car" || r.mode === "foot") html += '<a class="btn rbtn" href="' + gmapsRoute(r) + '" target="_blank" rel="noopener">Navigate in Google Maps</a>';
       }
       html += "</div></div>";
@@ -613,6 +632,14 @@
   map.on("zoomend", setLabels);
 
   $("list").addEventListener("click", function (e) {
+    var lt = e.target.closest(".lk-toggle");
+    if (lt) {
+      var k = lt.getAttribute("data-lk"), panel = lt.nextElementSibling, open = panel.hidden;   // hidden now means it is about to open
+      panel.hidden = !open; openLinks[k] = open; lt.setAttribute("aria-expanded", String(open));
+      lt.textContent = open ? "Hide links" : "Links (" + panel.children.length + ")";
+      return;
+    }
+    if (e.target.closest(".lks")) return;
     var cb = e.target.closest("[data-done]");
     if (cb) { var id = cb.getAttribute("data-done"); if (cb.checked) done[id] = true; else delete done[id]; save(done); render(false); return; }
     var rr = e.target.closest("[data-route]");
