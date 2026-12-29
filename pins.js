@@ -2,10 +2,10 @@ window.PINS = [
  {
   "id": 0,
   "region": "Cebu",
-  "date": "2027-01-29",
+  "date": "2027-01-28",
   "type": "transport",
   "name": "Mactan-Cebu Airport",
-  "note": "Fly in from Manila, rest",
+  "note": "Jan 28 arrival from Manila. Feb 3 and Feb 9 flights leave from here",
   "lat": 10.3103399,
   "lon": 123.9793061,
   "verify": false
@@ -13,10 +13,10 @@ window.PINS = [
  {
   "id": 1,
   "region": "Cebu",
-  "date": "2027-01-30",
+  "date": "2027-01-29",
   "type": "sight",
   "name": "Magellan's Cross",
-  "note": "",
+  "note": "Start here, the Basilica is next door",
   "lat": 10.2935702,
   "lon": 123.9019584,
   "verify": false
@@ -24,10 +24,10 @@ window.PINS = [
  {
   "id": 2,
   "region": "Cebu",
-  "date": "2027-01-30",
+  "date": "2027-01-29",
   "type": "sight",
   "name": "Basilica del Santo Niño",
-  "note": "",
+  "note": "Next to the cross",
   "lat": 10.2943421,
   "lon": 123.9021033,
   "verify": false
@@ -35,10 +35,10 @@ window.PINS = [
  {
   "id": 3,
   "region": "Cebu",
-  "date": "2027-01-30",
+  "date": "2027-01-29",
   "type": "sight",
   "name": "Fort San Pedro",
-  "note": "",
+  "note": "About 10 min on foot from the Basilica",
   "lat": 10.2927283,
   "lon": 123.9058911,
   "verify": false
@@ -46,10 +46,10 @@ window.PINS = [
  {
   "id": 4,
   "region": "Cebu",
-  "date": "2027-01-30",
+  "date": "2027-01-29",
   "type": "sight",
   "name": "Taoist Temple",
-  "note": "Late afternoon; lots of steps, use the carrier not the stroller",
+  "note": "Late afternoon: cooler, good views over the city",
   "lat": 10.3343184,
   "lon": 123.8879852,
   "verify": false
@@ -57,10 +57,10 @@ window.PINS = [
  {
   "id": 5,
   "region": "Cebu",
-  "date": "2027-01-31",
-  "type": "beach",
+  "date": null,
+  "type": "suggested",
   "name": "Panagsama Beach, Moalboal",
-  "note": "Sardine run; snorkel in shifts",
+  "note": "Swap for Casino Peak: turtle snorkel, 25 min from Lusno Falls",
   "lat": 9.9379141,
   "lon": 123.3926289,
   "verify": false
@@ -68,10 +68,10 @@ window.PINS = [
  {
   "id": 6,
   "region": "Cebu",
-  "date": "2027-02-01",
+  "date": "2027-01-31",
   "type": "transport",
   "name": "Cebu Pier 1",
-  "note": "OceanJet to Tagbilaran, ~2 h",
+  "note": "Fast ferry to Tagbilaran, about 2 h. Be here 60 min early. The Feb 3 ferry lands here",
   "lat": 10.2928,
   "lon": 123.907,
   "verify": true
@@ -79,10 +79,10 @@ window.PINS = [
  {
   "id": 7,
   "region": "Bohol",
-  "date": "2027-02-01",
+  "date": "2027-01-31",
   "type": "transport",
   "name": "Tagbilaran Port",
-  "note": "Book a van pickup",
+  "note": "Ferry arrives here. The Feb 3 ferry back to Cebu leaves from here, take a morning boat",
   "lat": 9.6498888,
   "lon": 123.8465308,
   "verify": false
@@ -90,10 +90,10 @@ window.PINS = [
  {
   "id": 8,
   "region": "Bohol",
-  "date": "2027-02-01",
+  "date": "2027-01-31",
   "type": "beach",
   "name": "Dumaluan Beach",
-  "note": "",
+  "note": "Calm beach, good for the baby. 23 min from the port",
   "lat": 9.5594298,
   "lon": 123.8077059,
   "verify": false
@@ -145,10 +145,10 @@ window.PINS = [
  {
   "id": 13,
   "region": "Bohol",
-  "date": "2027-02-03",
-  "type": "beach",
+  "date": null,
+  "type": "suggested",
   "name": "Alona Beach",
-  "note": "",
+  "note": "Balicasag boats often leave from here. Busy, skip otherwise",
   "lat": 9.5484479,
   "lon": 123.7733915,
   "verify": false
@@ -156,10 +156,10 @@ window.PINS = [
  {
   "id": 14,
   "region": "Bohol",
-  "date": "2027-02-03",
+  "date": "2027-02-01",
   "type": "beach",
   "name": "Balicasag Island",
-  "note": "Optional morning island hop",
+  "note": "Half-day snorkel. Boats leave from Alona or Momo. Ask for baby life jackets, go early",
   "lat": 9.517292,
   "lon": 123.6843841,
   "verify": false
@@ -167,10 +167,10 @@ window.PINS = [
  {
   "id": 15,
   "region": "Siargao",
-  "date": "2027-02-05",
+  "date": "2027-02-03",
   "type": "transport",
   "name": "Siargao Airport",
-  "note": "Arrive, settle in General Luna",
+  "note": "Land late afternoon. 45-60 min to General Luna",
   "lat": 9.8588579,
   "lon": 126.0152429,
   "verify": false
@@ -178,10 +178,10 @@ window.PINS = [
  {
   "id": 16,
   "region": "Siargao",
-  "date": "2027-02-06",
+  "date": "2027-02-04",
   "type": "sight",
   "name": "Cloud 9 Boardwalk",
-  "note": "Sunset",
+  "note": "Easy first day: boardwalk, rest, local lunch",
   "lat": 9.8074061,
   "lon": 126.1647267,
   "verify": false
@@ -189,7 +189,7 @@ window.PINS = [
  {
   "id": 17,
   "region": "Siargao",
-  "date": "2027-02-07",
+  "date": "2027-02-05",
   "type": "beach",
   "name": "Naked Island",
   "note": "Check weather",
@@ -200,7 +200,7 @@ window.PINS = [
  {
   "id": 18,
   "region": "Siargao",
-  "date": "2027-02-07",
+  "date": "2027-02-05",
   "type": "beach",
   "name": "Daku Island",
   "note": "",
@@ -211,10 +211,10 @@ window.PINS = [
  {
   "id": 19,
   "region": "Siargao",
-  "date": "2027-02-07",
+  "date": "2027-02-05",
   "type": "beach",
   "name": "Guyam Island",
-  "note": "",
+  "note": "Island hop from the General Luna dock. Book a private boat for the toddler",
   "lat": 9.7652473,
   "lon": 126.1679268,
   "verify": false
@@ -222,10 +222,10 @@ window.PINS = [
  {
   "id": 20,
   "region": "Siargao",
-  "date": "2027-02-08",
+  "date": "2027-02-06",
   "type": "nature",
   "name": "Magpupungko Rock Pools",
-  "note": "Go at low tide",
+  "note": "Pools only fill at low tide. Check the tide chart the week before and pick the day by it",
   "lat": 9.8744281,
   "lon": 126.1176329,
   "verify": false
@@ -233,10 +233,10 @@ window.PINS = [
  {
   "id": 21,
   "region": "Siargao",
-  "date": "2027-02-09",
+  "date": "2027-02-07",
   "type": "nature",
   "name": "Sugba Lagoon",
-  "note": "Optional, long boat ride",
+  "note": "Option B for this day: a long boat tour, 8-9 h door to door. Pick Taktak or Sugba",
   "lat": 9.906308,
   "lon": 125.9002932,
   "verify": true
@@ -244,10 +244,10 @@ window.PINS = [
  {
   "id": 22,
   "region": "El Nido",
-  "date": "2027-02-10",
+  "date": "2027-02-09",
   "type": "transport",
   "name": "El Nido Airport",
-  "note": "Arrive from Cebu",
+  "note": "Fly in from Cebu in the morning",
   "lat": 11.2014877,
   "lon": 119.4183796,
   "verify": false
@@ -255,10 +255,10 @@ window.PINS = [
  {
   "id": 23,
   "region": "El Nido",
-  "date": "2027-02-11",
+  "date": "2027-02-09",
   "type": "beach",
   "name": "Corong-Corong Beach",
-  "note": "",
+  "note": "Sunset beach, quiet, 10 min from town",
   "lat": 11.1693053,
   "lon": 119.3946814,
   "verify": false
@@ -266,7 +266,7 @@ window.PINS = [
  {
   "id": 24,
   "region": "El Nido",
-  "date": "2027-02-11",
+  "date": "2027-02-12",
   "type": "beach",
   "name": "Las Cabañas Beach",
   "note": "Sunset",
@@ -277,7 +277,7 @@ window.PINS = [
  {
   "id": 25,
   "region": "El Nido",
-  "date": "2027-02-12",
+  "date": "2027-02-10",
   "type": "nature",
   "name": "Small Lagoon",
   "note": "Tour A",
@@ -288,7 +288,7 @@ window.PINS = [
  {
   "id": 26,
   "region": "El Nido",
-  "date": "2027-02-12",
+  "date": "2027-02-10",
   "type": "nature",
   "name": "Big Lagoon",
   "note": "Tour A",
@@ -299,7 +299,7 @@ window.PINS = [
  {
   "id": 27,
   "region": "El Nido",
-  "date": "2027-02-12",
+  "date": "2027-02-10",
   "type": "nature",
   "name": "Secret Lagoon",
   "note": "Tour A",
@@ -310,7 +310,7 @@ window.PINS = [
  {
   "id": 28,
   "region": "El Nido",
-  "date": "2027-02-12",
+  "date": "2027-02-10",
   "type": "beach",
   "name": "Shimizu Island",
   "note": "Tour A lunch stop",
@@ -321,7 +321,7 @@ window.PINS = [
  {
   "id": 29,
   "region": "El Nido",
-  "date": "2027-02-13",
+  "date": "2027-02-11",
   "type": "beach",
   "name": "Nacpan Beach",
   "note": "~45 min by van",
@@ -332,7 +332,7 @@ window.PINS = [
  {
   "id": 30,
   "region": "El Nido",
-  "date": "2027-02-13",
+  "date": "2027-02-11",
   "type": "beach",
   "name": "Calitang Beach",
   "note": "",
@@ -343,10 +343,10 @@ window.PINS = [
  {
   "id": 31,
   "region": "El Nido",
-  "date": "2027-02-14",
+  "date": "2027-02-13",
   "type": "transport",
   "name": "El Nido Port",
-  "note": "Fast ferry ~12:00",
+  "note": "Fast ferry to Coron, around midday. Confirm days and time, rough seas can cancel it",
   "lat": 11.180878,
   "lon": 119.386772,
   "verify": false
@@ -354,10 +354,10 @@ window.PINS = [
  {
   "id": 32,
   "region": "Coron",
-  "date": "2027-02-14",
+  "date": "2027-02-13",
   "type": "transport",
   "name": "Coron Port",
-  "note": "",
+  "note": "Ferry arrives mid-afternoon. Hire the boatman from here",
   "lat": 11.9914247,
   "lon": 120.2109313,
   "verify": false
@@ -387,7 +387,7 @@ window.PINS = [
  {
   "id": 35,
   "region": "Coron",
-  "date": "2027-02-16",
+  "date": "2027-02-14",
   "type": "nature",
   "name": "Kayangan Lake",
   "note": "Steep stairs; carrier on, hands free",
@@ -398,7 +398,7 @@ window.PINS = [
  {
   "id": 36,
   "region": "Coron",
-  "date": "2027-02-16",
+  "date": "2027-02-14",
   "type": "nature",
   "name": "Twin Lagoon",
   "note": "",
@@ -409,7 +409,7 @@ window.PINS = [
  {
   "id": 37,
   "region": "Coron",
-  "date": "2027-02-16",
+  "date": "2027-02-14",
   "type": "nature",
   "name": "Skeleton Wreck",
   "note": "Snorkel; easy from the boat",
@@ -420,7 +420,7 @@ window.PINS = [
  {
   "id": 38,
   "region": "Coron",
-  "date": "2027-02-17",
+  "date": "2027-02-14",
   "type": "beach",
   "name": "Banol Beach",
   "note": "Rest day",
@@ -431,10 +431,10 @@ window.PINS = [
  {
   "id": 39,
   "region": "Coron",
-  "date": "2027-02-18",
+  "date": "2027-02-16",
   "type": "transport",
   "name": "Busuanga Airport",
-  "note": "Fly to Manila Feb 18; Dad's flight home",
+  "note": "Take the earliest flight to Manila. 45-60 min from town",
   "lat": 12.1210212,
   "lon": 120.0958903,
   "verify": false
@@ -445,7 +445,7 @@ window.PINS = [
   "date": "2027-01-28",
   "type": "transport",
   "name": "NAIA Airport",
-  "note": "Land Jan 28; back from Coron Feb 18; fly home Feb 26",
+  "note": "Land 11:45, then connect to Cebu. Feb 16: Grandpa's 6:50 pm flight, be here by 3 pm",
   "lat": 14.5122467,
   "lon": 121.0219223,
   "verify": false
@@ -607,10 +607,10 @@ window.PINS = [
  {
   "id": 55,
   "region": "Cebu",
-  "date": null,
-  "type": "suggested",
+  "date": "2027-01-31",
+  "type": "sight",
   "name": "Casa Gorordo Museum",
-  "note": "Short, shaded heritage stop",
+  "note": "Easy morning walk if there is time",
   "lat": 10.299915,
   "lon": 123.904823,
   "verify": false
@@ -651,10 +651,10 @@ window.PINS = [
  {
   "id": 59,
   "region": "Siargao",
-  "date": null,
-  "type": "suggested",
+  "date": "2027-02-06",
+  "type": "nature",
   "name": "Tayangban Cave Pool",
-  "note": "Easy swim",
+  "note": "Cave pool swim, near Magpupungko",
   "lat": 9.861295,
   "lon": 126.0630512,
   "verify": false
@@ -684,10 +684,10 @@ window.PINS = [
  {
   "id": 62,
   "region": "Coron",
-  "date": null,
-  "type": "suggested",
+  "date": "2027-02-15",
+  "type": "nature",
   "name": "Siete Pecados Marine Park",
-  "note": "Easy snorkel",
+  "note": "Easy snorkel 10 min from town, a good last-day stop",
   "lat": 11.983837,
   "lon": 120.2298684,
   "verify": false
@@ -735,5 +735,115 @@ window.PINS = [
   "lat": 14.0872285,
   "lon": 120.8497515,
   "verify": false
+ },
+ {
+  "id": 67,
+  "region": "Cebu",
+  "date": "2027-01-28",
+  "type": "stay",
+  "name": "Stay area: Cebu Business Park",
+  "note": "Jan 28-31 base. 10-15 min to the old town, supermarkets and hospitals close",
+  "lat": 10.3162,
+  "lon": 123.9059,
+  "verify": true
+ },
+ {
+  "id": 68,
+  "region": "Cebu",
+  "date": "2027-01-30",
+  "type": "nature",
+  "name": "Lusno Falls",
+  "note": "Wade-in pool, 5-10 min walk, no entry fee. Wet rocks. Turn at the Anajao Barangay Hall",
+  "lat": 9.9912822,
+  "lon": 123.5061157,
+  "verify": false
+ },
+ {
+  "id": 69,
+  "region": "Cebu",
+  "date": "2027-01-30",
+  "type": "nature",
+  "name": "Casino Peak",
+  "note": "Mantalongon highlands, cooler air. Steep, unmarked trail, ask a local guide. Baby in a carrier",
+  "lat": 9.8073146,
+  "lon": 123.4363719,
+  "verify": false
+ },
+ {
+  "id": 70,
+  "region": "Cebu",
+  "date": "2027-01-31",
+  "type": "beach",
+  "name": "Mactan Newtown Beach",
+  "note": "Beach hour before the ferry, 30 min from Pier 1. A resort day pass gives shade and a rinse",
+  "lat": 10.303438,
+  "lon": 124.01929,
+  "verify": false
+ },
+ {
+  "id": 71,
+  "region": "Cebu",
+  "date": "2027-02-08",
+  "type": "stay",
+  "name": "Stay area: Mactan airport hotels",
+  "note": "Feb 8 night. Rest in Cebu, then the morning flight to El Nido",
+  "lat": 10.3095,
+  "lon": 123.9725,
+  "verify": true
+ },
+ {
+  "id": 72,
+  "region": "Bohol",
+  "date": "2027-01-31",
+  "type": "stay",
+  "name": "Stay area: Dumaluan, Panglao",
+  "note": "Jan 31-Feb 3 base. Alona and Momo boats are 8 min away, port 23 min",
+  "lat": 9.564,
+  "lon": 123.805,
+  "verify": true
+ },
+ {
+  "id": 73,
+  "region": "Siargao",
+  "date": "2027-02-03",
+  "type": "stay",
+  "name": "Stay area: General Luna",
+  "note": "Feb 3-8 base. Tourism Road or Catangnan: shops, pharmacy, cafes, island boats",
+  "lat": 9.796,
+  "lon": 126.1606,
+  "verify": true
+ },
+ {
+  "id": 74,
+  "region": "Siargao",
+  "date": "2027-02-07",
+  "type": "nature",
+  "name": "Taktak Falls",
+  "note": "Only waterfall on the island. Quiet north side, 1-1.5 h each way. Slippery path, small fee. Option A",
+  "lat": 10.0342625,
+  "lon": 126.0434507,
+  "verify": false
+ },
+ {
+  "id": 75,
+  "region": "El Nido",
+  "date": "2027-02-09",
+  "type": "stay",
+  "name": "Stay area: Corong-Corong",
+  "note": "Feb 9-13 base. Quiet side of the bay, tricycles to town",
+  "lat": 11.17,
+  "lon": 119.3965,
+  "verify": true
+ },
+ {
+  "id": 76,
+  "region": "Coron",
+  "date": "2027-02-13",
+  "type": "stay",
+  "name": "Stay area: Coron town",
+  "note": "Feb 13-16 base. Walk to the port, restaurants and boatmen",
+  "lat": 11.9995,
+  "lon": 120.204,
+  "verify": true
  }
 ];

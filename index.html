@@ -227,7 +227,7 @@
 <script>
 (function () {
   "use strict";
-  var COLORS = { sight: "#c2410c", beach: "#0b6e8f", nature: "#2f7d32", food: "#b45309", transport: "#5b5f97", suggested: "#8a8f94" };
+  var COLORS = { sight: "#c2410c", beach: "#0b6e8f", nature: "#2f7d32", food: "#b45309", transport: "#5b5f97", stay: "#be185d", suggested: "#8a8f94" };
   var ROUTE_COLORS = { car: "#0b6e8f", foot: "#d9480f", boat: "#1d4ed8", air: "#7c3aed" };
   var ROUTE_DASH = { car: null, foot: "1 8", boat: "10 7", air: "2 7" };
   var MODE_TEXT = { car: "by car", foot: "on foot", boat: "by boat", air: "by plane" };
@@ -256,7 +256,7 @@
   function toast(msg) { var el = $("toast"); el.textContent = msg; el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.hidden = true; }, 5500); }
 
   /* ---------- map ---------- */
-  var APP_VERSION = "2026-12-28c";
+  var APP_VERSION = "2026-12-28d";
   var themePref = "auto";
   try { themePref = localStorage.getItem("ph-theme") || "auto"; } catch (e) {}
   var dark = themePref === "dark" || (themePref === "auto" && !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches));
