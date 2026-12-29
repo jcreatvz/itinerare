@@ -48,6 +48,31 @@ window.LK = {
     ["Siargao to El Nido: all the ways (Rome2Rio)", "https://www.rome2rio.com/s/Siargao-Island/Nacpan"]],
   elnidoCoron: [
     ["El Nido to Coron ferries (12Go)", "https://12go.asia/en/ferry/el-nido/coron/"]],
+  corElnidoFerry: [
+    ["Coron to El Nido ferry schedule 2026, Montenegro (Pamasahe)", "https://pamasahe.com/routes/coron-el-nido-montenegro-shipping-schedule-fares"],
+    ["El Nido and Coron ferry days and operators, 2026 (El Nido Map)", "https://elnidomap.com/en/guides/el-nido-to-coron-ferry/"],
+    ["Coron to El Nido ferry guide 2026 (Hop With Ann)", "https://hopwithann.com/guides/coron-to-el-nido-ferry/"],
+    ["Early departures and connections (In El Nido)", "https://www.inelnido.com/guides/coron-to-el-nido"],
+    ["Jomalia schedule 2026 (2GO Bus and Ferries)", "https://2gobusandferries.com/jomalia-el-nido-coron-schedule-2026-updated-sailing-schedule-travel-guide/"],
+    ["Ferries Coron to El Nido (12Go)", "https://12go.asia/en/ferry/coron/el-nido/"]],
+  cebCoron: [
+    ["Direct flights Cebu and Busuanga (Flight Connections)", "https://www.flightconnections.com/flights-from-usu-to-ceb"],
+    ["Philippine Airlines, Cebu to Coron (Busuanga)", "https://flights.philippineairlines.com/en/flights-from-cebu-to-coron-busuanga"],
+    ["Cebgo twice daily Cebu to Busuanga (SunStar)", "https://www.sunstar.com.ph/bacolod/business/cebu-pacific-begins-twice-daily-cebu-busuanga-flights"],
+    ["Cebu Pacific", "https://www.cebupacificair.com/"]],
+  elnidoPps: [
+    ["El Nido to Puerto Princesa Airport (12Go)", "https://12go.asia/en/travel/el-nido/puerto-princesa-airport/"],
+    ["Vans from El Nido to Puerto Princesa (12Go)", "https://12go.asia/en/van/el-nido-hotel-transfer/puerto-princesa"],
+    ["Shared or private transfers, El Nido and Puerto Princesa (Klook)", "https://www.klook.com/en-PH/activity/4183-city-transfers-for-ei-nido-and-puerto-princesa-palawan/"]],
+  ppsManila: [
+    ["Puerto Princesa to Manila flights (Trip.com)", "https://ca.trip.com/flights/puerto-princesa-to-manila/airfares-pps-mnl/"],
+    ["Direct flights Puerto Princesa to Manila (FlightsFrom)", "https://www.flightsfrom.com/PPS-MNL"],
+    ["Cebu Pacific", "https://www.cebupacificair.com/"], ["Philippine Airlines", "https://www.philippineairlines.com/"]],
+  whyPps: [
+    ["Manila to Coron: flights now go via Clark, since March 2026 (Robert Tramp)", "https://roberttramp.com/guides/how-to-get-to-coron-from-manila"],
+    ["Manila to El Nido: direct flights ended (Traveloka)", "https://www.traveloka.com/en-ph/flight/route/Manila-El-Nido-Palawan.MNL.ENI"]],
+  sia1: [["Your top pick: Meraki loft room with pool access (dates set Feb 3 to 8)", "https://www.airbnb.ca/rooms/621474463342008420?adults=3&infants=1&check_in=2027-02-03&check_out=2027-02-08"]],
+  sia2: [["Option B: Spacious Aircon Room (dates set Feb 3 to 8)", "https://www.airbnb.ca/rooms/639342695822065857?adults=3&infants=1&check_in=2027-02-03&check_out=2027-02-08"]],
   coronBoat: [
     ["Private boat with guide, example listing and prices (Expedia)", "https://www.expedia.com.my/ms/things-to-do/coron-private-boat-hire-with-bespoke-guided-tour.a48225268.activity-details"]],
   coronFlights: [
@@ -73,10 +98,12 @@ window.PIN_LINKS = {
   "Stay area: Cebu Business Park": stayLinks("Cebu-Business-Park--Cebu-City--Philippines", "Cebu Business Park, Cebu City", "2027-01-28", "2027-01-30", "Cebu City, Jan 28 to 30"),
   "Stay: Bamboo Bungalow, Moalboal": [["Your Airbnb: Traditional Native Bamboo Bungalow, Guest favourite (dates Jan 30 to 31)", "https://www.airbnb.ca/rooms/1621386230790704532?adults=3&infants=1&check_in=2027-01-30&check_out=2027-01-31"]].concat(stayLinks("Moalboal--Cebu--Philippines", "Moalboal, Cebu", "2027-01-30", "2027-01-31", "Moalboal, Jan 30 to 31")),
   "Stay: Islandview Holiday Villas, Panglao": [["Your Airbnb: Islandview Holiday Villas, garden view (dates set Jan 31 to Feb 3)", "https://www.airbnb.ca/rooms/8431046?adults=3&infants=1&check_in=2027-01-31&check_out=2027-02-03"]].concat(stayLinks("Dumaluan--Panglao--Bohol--Philippines", "Dumaluan, Panglao, Bohol", "2027-01-31", "2027-02-03", "Dumaluan, Panglao, Jan 31 to Feb 3")),
-  "Stay area: General Luna": stayLinks("General-Luna--Siargao--Philippines", "General Luna, Siargao", "2027-02-03", "2027-02-08", "General Luna, Feb 3 to 8"),
+  "Stay: Meraki Loft Room, General Luna": LK.sia1.concat(LK.sia2).concat(stayLinks("General-Luna--Siargao--Philippines", "General Luna, Siargao", "2027-02-03", "2027-02-08", "General Luna, Feb 3 to 8")),
+  "Stay option B: Spacious Aircon Room, General Luna": LK.sia2.concat(LK.sia1),
   "Stay area: Mactan airport hotels": stayLinks("Lapu-Lapu-City--Cebu--Philippines", "Mactan-Cebu International Airport", "2027-02-08", "2027-02-09", "near Cebu airport, Feb 8 to 9"),
-  "Stay area: Corong-Corong": stayLinks("Corong-Corong--El-Nido--Palawan--Philippines", "Corong-Corong, El Nido, Palawan", "2027-02-09", "2027-02-13", "Corong-Corong, Feb 9 to 13"),
-  "Stay area: Coron town": stayLinks("Coron--Palawan--Philippines", "Coron, Palawan", "2027-02-13", "2027-02-16", "Coron, Feb 13 to 16"),
+  "Stay area: Corong-Corong": stayLinks("Corong-Corong--El-Nido--Palawan--Philippines", "Corong-Corong, El Nido, Palawan", "2027-02-12", "2027-02-15", "Corong-Corong, Feb 12 to 15"),
+  "Stay area: Manila, Mall of Asia area": stayLinks("Pasay--Metro-Manila--Philippines", "Mall of Asia, Pasay, Manila", "2027-02-15", "2027-02-20", "near Mall of Asia, Feb 15 to 20"),
+  "Stay area: Coron town": stayLinks("Coron--Palawan--Philippines", "Coron, Palawan", "2027-02-09", "2027-02-12", "Coron, Feb 9 to 12"),
   "Kawasan Falls": LK.kawasanCheck.concat(LK.kawasanInfo),
   "Panagsama Beach, Moalboal": LK.sardine,
   "Moalboal White Beach": LK.moalBeaches,
@@ -84,14 +111,16 @@ window.PIN_LINKS = {
   "Momo Beach, Panglao": LK.apekop.slice(0, 3).concat(LK.oslobGuides),
   "Cebu Pier 1": LK.cebToBohol.concat(LK.bohToCeb.slice(1, 2)),
   "Tagbilaran Port": LK.bohToCeb,
-  "Mactan-Cebu Airport": LK.cebSiargao.concat(LK.cebElNido.slice(0, 2)),
+  "Mactan-Cebu Airport": LK.cebSiargao.concat(LK.cebCoron.slice(0, 2)),
   "Siargao Airport": LK.cebSiargao,
   "Balicasag Island": LK.balicasag,
   "Taktak Falls": LK.taktak,
   "El Nido Airport": LK.cebElNido,
-  "El Nido Port": LK.elnidoCoron,
-  "Coron Port": LK.elnidoCoron.concat(LK.coronBoat),
-  "Busuanga Airport": LK.coronFlights,
+  "El Nido Port": LK.corElnidoFerry,
+  "Puerto Princesa Airport": LK.elnidoPps.concat(LK.ppsManila).concat(LK.whyPps),
+  "NAIA Airport": LK.ppsManila.slice(0, 2).concat(LK.whyPps.slice(0, 1)),
+  "Coron Port": LK.corElnidoFerry.concat(LK.coronBoat),
+  "Busuanga Airport": LK.cebCoron.concat(LK.whyPps.slice(0, 1)),
   "Lusno Falls": [["Lusno Falls guide (Journeyera)", "https://www.journeyera.com/lusno-falls-cebu/"], ["Lusno Falls, Ronda (Cebu Daily News)", "https://cebudailynews.inquirer.net/?p=369127"], ["Why Mt Sinai and Lusno Falls are worth the drive (Sugbo)", "https://sugbo.ph/?p=121839"]],
   "Casino Peak": [["Casino Peak hike guide (Journeyera)", "https://www.journeyera.com/casino-peak-hike-lugsangan/"], ["Casino Peak ultimate guide (Jonny Melon)", "https://www.jonnymelon.com/casino-peak-cebu/"], ["Finding freedom on Casino Peak (Sugbo)", "https://sugbo.ph/?p=120786"]]
 };
@@ -100,10 +129,11 @@ window.ROUTE_LINKS = {
   "moal-oslob": LK.oslobGuides.slice(2),
   "boat-boh-ceb": LK.bohToCeb,
   "air-ceb-iao": LK.cebSiargao,
-  "air-ceb-eni": LK.cebElNido,
-  "boat-eln-cor": LK.elnidoCoron,
+  "air-ceb-usu": LK.cebCoron,
+  "boat-cor-eln": LK.corElnidoFerry,
   "boat-coron": LK.coronBoat,
-  "air-usu-mnl": LK.coronFlights,
+  "eln-pps": LK.elnidoPps,
+  "air-pps-mnl": LK.ppsManila.concat(LK.whyPps),
   "ceb-kawasan": LK.kawasanCheck.concat(LK.kawasanInfo),
   "sia-taktak": LK.taktak
 };

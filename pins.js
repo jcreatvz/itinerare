@@ -5,7 +5,7 @@ window.PINS = [
   "date": "2027-01-28",
   "type": "transport",
   "name": "Mactan-Cebu Airport",
-  "note": "Jan 28 arrival from Manila. Feb 3 and Feb 9 flights leave from here",
+  "note": "Jan 28 arrival from Manila. The Feb 3 flight to Siargao and the Feb 9 flight to Coron leave from here",
   "lat": 10.3103399,
   "lon": 123.9793061,
   "verify": false
@@ -244,10 +244,10 @@ window.PINS = [
  {
   "id": 22,
   "region": "El Nido",
-  "date": "2027-02-09",
-  "type": "transport",
+  "date": null,
+  "type": "suggested",
   "name": "El Nido Airport",
-  "note": "Fly in from Cebu in the morning",
+  "note": "Not used now: its flights go to Cebu and Clark, none to Manila's NAIA",
   "lat": 11.2014877,
   "lon": 119.4183796,
   "verify": false
@@ -255,7 +255,7 @@ window.PINS = [
  {
   "id": 23,
   "region": "El Nido",
-  "date": "2027-02-09",
+  "date": "2027-02-12",
   "type": "beach",
   "name": "Corong-Corong Beach",
   "note": "Sunset beach, quiet, 10 min from town",
@@ -266,10 +266,10 @@ window.PINS = [
  {
   "id": 24,
   "region": "El Nido",
-  "date": "2027-02-12",
-  "type": "beach",
+  "date": null,
+  "type": "suggested",
   "name": "Las Cabañas Beach",
-  "note": "Sunset",
+  "note": "Sunset beach, a swap for Corong-Corong if you have the energy",
   "lat": 11.1456551,
   "lon": 119.3958072,
   "verify": false
@@ -277,7 +277,7 @@ window.PINS = [
  {
   "id": 25,
   "region": "El Nido",
-  "date": "2027-02-10",
+  "date": "2027-02-13",
   "type": "nature",
   "name": "Small Lagoon",
   "note": "Tour A",
@@ -288,7 +288,7 @@ window.PINS = [
  {
   "id": 26,
   "region": "El Nido",
-  "date": "2027-02-10",
+  "date": "2027-02-13",
   "type": "nature",
   "name": "Big Lagoon",
   "note": "Tour A",
@@ -299,7 +299,7 @@ window.PINS = [
  {
   "id": 27,
   "region": "El Nido",
-  "date": "2027-02-10",
+  "date": "2027-02-13",
   "type": "nature",
   "name": "Secret Lagoon",
   "note": "Tour A",
@@ -310,7 +310,7 @@ window.PINS = [
  {
   "id": 28,
   "region": "El Nido",
-  "date": "2027-02-10",
+  "date": "2027-02-13",
   "type": "beach",
   "name": "Shimizu Island",
   "note": "Tour A lunch stop",
@@ -321,7 +321,7 @@ window.PINS = [
  {
   "id": 29,
   "region": "El Nido",
-  "date": "2027-02-11",
+  "date": "2027-02-14",
   "type": "beach",
   "name": "Nacpan Beach",
   "note": "~45 min by van",
@@ -332,7 +332,7 @@ window.PINS = [
  {
   "id": 30,
   "region": "El Nido",
-  "date": "2027-02-11",
+  "date": "2027-02-14",
   "type": "beach",
   "name": "Calitang Beach",
   "note": "",
@@ -343,10 +343,10 @@ window.PINS = [
  {
   "id": 31,
   "region": "El Nido",
-  "date": "2027-02-13",
+  "date": "2027-02-12",
   "type": "transport",
   "name": "El Nido Port",
-  "note": "Fast ferry to Coron, around midday. Confirm days and time, rough seas can cancel it",
+  "note": "The ferry from Coron lands here, about 9:30 to 11:30. Rough seas can cancel it",
   "lat": 11.180878,
   "lon": 119.386772,
   "verify": false
@@ -354,10 +354,10 @@ window.PINS = [
  {
   "id": 32,
   "region": "Coron",
-  "date": "2027-02-13",
+  "date": "2027-02-12",
   "type": "transport",
   "name": "Coron Port",
-  "note": "Ferry arrives mid-afternoon. Hire the boatman from here",
+  "note": "The ferry to El Nido leaves from here at 6:00 or 7:30. Be here 45 min early",
   "lat": 11.9914247,
   "lon": 120.2109313,
   "verify": false
@@ -365,7 +365,7 @@ window.PINS = [
  {
   "id": 33,
   "region": "Coron",
-  "date": "2027-02-15",
+  "date": "2027-02-11",
   "type": "nature",
   "name": "Maquinit Hot Spring",
   "note": "Valentine's day dinner in town",
@@ -376,7 +376,7 @@ window.PINS = [
  {
   "id": 34,
   "region": "Coron",
-  "date": "2027-02-15",
+  "date": "2027-02-11",
   "type": "sight",
   "name": "Mt. Tapyas base",
   "note": "View from base; 700 steps to the top",
@@ -387,7 +387,7 @@ window.PINS = [
  {
   "id": 35,
   "region": "Coron",
-  "date": "2027-02-14",
+  "date": "2027-02-10",
   "type": "nature",
   "name": "Kayangan Lake",
   "note": "Steep stairs; carrier on, hands free",
@@ -398,7 +398,7 @@ window.PINS = [
  {
   "id": 36,
   "region": "Coron",
-  "date": "2027-02-14",
+  "date": "2027-02-10",
   "type": "nature",
   "name": "Twin Lagoon",
   "note": "",
@@ -409,7 +409,7 @@ window.PINS = [
  {
   "id": 37,
   "region": "Coron",
-  "date": "2027-02-14",
+  "date": "2027-02-10",
   "type": "nature",
   "name": "Skeleton Wreck",
   "note": "Snorkel; easy from the boat",
@@ -420,7 +420,7 @@ window.PINS = [
  {
   "id": 38,
   "region": "Coron",
-  "date": "2027-02-14",
+  "date": "2027-02-10",
   "type": "beach",
   "name": "Banol Beach",
   "note": "Rest day",
@@ -431,10 +431,10 @@ window.PINS = [
  {
   "id": 39,
   "region": "Coron",
-  "date": "2027-02-16",
+  "date": "2027-02-09",
   "type": "transport",
   "name": "Busuanga Airport",
-  "note": "Take the earliest flight to Manila. 45-60 min from town",
+  "note": "Land from Cebu. 45-60 min to Coron town, arrange a van ahead",
   "lat": 12.1210212,
   "lon": 120.0958903,
   "verify": false
@@ -445,7 +445,7 @@ window.PINS = [
   "date": "2027-01-28",
   "type": "transport",
   "name": "NAIA Airport",
-  "note": "Land 11:45, then connect to Cebu. Feb 16: Grandpa's 6:50 pm flight, be here by 3 pm",
+  "note": "Jan 28: land 11:45, connect to Cebu. Feb 15: land from Puerto Princesa. Feb 16: Grandpa's 6:50 pm flight, be here by 3 pm. Feb 26: flight home",
   "lat": 14.5122467,
   "lon": 121.0219223,
   "verify": false
@@ -673,7 +673,7 @@ window.PINS = [
  {
   "id": 62,
   "region": "Coron",
-  "date": "2027-02-15",
+  "date": "2027-02-11",
   "type": "nature",
   "name": "Siete Pecados Marine Park",
   "note": "Easy snorkel 10 min from town, a good last-day stop",
@@ -785,10 +785,10 @@ window.PINS = [
   "region": "Siargao",
   "date": "2027-02-03",
   "type": "stay",
-  "name": "Stay area: General Luna",
-  "note": "Feb 3-8 base. Tourism Road or Catangnan: shops, pharmacy, cafes, island boats",
-  "lat": 9.796,
-  "lon": 126.1606,
+  "name": "Stay: Meraki Loft Room, General Luna",
+  "note": "Feb 3-8 base. Airbnb: Meraki loft room with pool access, private bath, 3 beds, sleeps 5, 4.83 stars. In General Luna town, about 3 km from Cloud 9. Airbnb shows an approximate spot",
+  "lat": 9.77953,
+  "lon": 126.14541,
   "verify": true
  },
  {
@@ -805,10 +805,10 @@ window.PINS = [
  {
   "id": 75,
   "region": "El Nido",
-  "date": "2027-02-09",
+  "date": "2027-02-12",
   "type": "stay",
   "name": "Stay area: Corong-Corong",
-  "note": "Feb 9-13 base. Quiet side of the bay, tricycles to town",
+  "note": "Feb 12-15 base. Quiet side of the bay, tricycles to town",
   "lat": 11.17,
   "lon": 119.3965,
   "verify": true
@@ -816,10 +816,10 @@ window.PINS = [
  {
   "id": 76,
   "region": "Coron",
-  "date": "2027-02-13",
+  "date": "2027-02-09",
   "type": "stay",
   "name": "Stay area: Coron town",
-  "note": "Feb 13-16 base. Walk to the port, restaurants and boatmen",
+  "note": "Feb 9-12 base. Walk to the port, restaurants and boatmen",
   "lat": 11.9995,
   "lon": 120.204,
   "verify": true
@@ -878,5 +878,38 @@ window.PINS = [
   "lat": 9.60033,
   "lon": 123.75366,
   "verify": false
+ },
+ {
+  "id": 82,
+  "region": "El Nido",
+  "date": "2027-02-15",
+  "type": "transport",
+  "name": "Puerto Princesa Airport",
+  "note": "Van from El Nido takes 5-7 h. Fly to Manila (NAIA) from here, afternoon flight",
+  "lat": 9.7423851,
+  "lon": 118.7583514,
+  "verify": false
+ },
+ {
+  "id": 83,
+  "region": "Manila",
+  "date": "2027-02-15",
+  "type": "stay",
+  "name": "Stay area: Manila, Mall of Asia area",
+  "note": "Feb 15 night onward. 15 min from NAIA. Placeholder until you choose a Manila stay",
+  "lat": 14.537,
+  "lon": 120.983,
+  "verify": true
+ },
+ {
+  "id": 84,
+  "region": "Siargao",
+  "date": null,
+  "type": "suggested",
+  "name": "Stay option B: Spacious Aircon Room, General Luna",
+  "note": "Option B. Airbnb room with air conditioning, 3 beds, shared bath, sleeps 4, 4.77 stars. Near the town centre. Approximate spot",
+  "lat": 9.78246,
+  "lon": 126.15079,
+  "verify": true
  }
 ];
