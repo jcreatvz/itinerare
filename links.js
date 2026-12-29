@@ -62,7 +62,21 @@ window.LK = {
     ["Is Balicasag snorkeling worth it? (GetBoat)", "https://blog.getboat.com/balicasag-island-snorkeling-is-it-worth-it-a-practical-guide"]]
 };
 var LK = window.LK;
+// Search links for a place to stay. They open Airbnb and Booking.com with your dates and guests filled in (3 adults, 1 infant).
+function stayLinks(airbnbSlug, bookingName, ci, co, label) {
+  return [
+    ["Search Airbnb: " + label, "https://www.airbnb.ca/s/" + airbnbSlug + "/homes?adults=3&infants=1&checkin=" + ci + "&checkout=" + co],
+    ["Search Booking.com: " + label, "https://www.booking.com/searchresults.html?ss=" + encodeURIComponent(bookingName) + "&checkin=" + ci + "&checkout=" + co + "&group_adults=3&group_children=1&age=1&no_rooms=1"]
+  ];
+}
 window.PIN_LINKS = {
+  "Stay area: Cebu Business Park": stayLinks("Cebu-Business-Park--Cebu-City--Philippines", "Cebu Business Park, Cebu City", "2027-01-28", "2027-01-30", "Cebu City, Jan 28 to 30"),
+  "Stay: Laguno St, Moalboal": stayLinks("Moalboal--Cebu--Philippines", "Moalboal, Cebu", "2027-01-30", "2027-01-31", "Moalboal, Jan 30 to 31"),
+  "Stay: Islandview Holiday Villas, Panglao": [["Your Airbnb: Islandview Holiday Villas, garden view (dates set Jan 31 to Feb 3)", "https://www.airbnb.ca/rooms/8431046?adults=3&infants=1&check_in=2027-01-31&check_out=2027-02-03"]].concat(stayLinks("Dumaluan--Panglao--Bohol--Philippines", "Dumaluan, Panglao, Bohol", "2027-01-31", "2027-02-03", "Dumaluan, Panglao, Jan 31 to Feb 3")),
+  "Stay area: General Luna": stayLinks("General-Luna--Siargao--Philippines", "General Luna, Siargao", "2027-02-03", "2027-02-08", "General Luna, Feb 3 to 8"),
+  "Stay area: Mactan airport hotels": stayLinks("Lapu-Lapu-City--Cebu--Philippines", "Mactan-Cebu International Airport", "2027-02-08", "2027-02-09", "near Cebu airport, Feb 8 to 9"),
+  "Stay area: Corong-Corong": stayLinks("Corong-Corong--El-Nido--Palawan--Philippines", "Corong-Corong, El Nido, Palawan", "2027-02-09", "2027-02-13", "Corong-Corong, Feb 9 to 13"),
+  "Stay area: Coron town": stayLinks("Coron--Palawan--Philippines", "Coron, Palawan", "2027-02-13", "2027-02-16", "Coron, Feb 13 to 16"),
   "Kawasan Falls": LK.kawasanCheck.concat(LK.kawasanInfo),
   "Panagsama Beach, Moalboal": LK.sardine,
   "Moalboal White Beach": LK.moalBeaches,

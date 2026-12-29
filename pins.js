@@ -774,10 +774,10 @@ window.PINS = [
   "region": "Bohol",
   "date": "2027-01-31",
   "type": "stay",
-  "name": "Stay area: Dumaluan, Panglao",
-  "note": "Jan 31-Feb 3 base. Alona and Momo boats are 8 min away, port 23 min",
-  "lat": 9.564,
-  "lon": 123.805,
+  "name": "Stay: Islandview Holiday Villas, Panglao",
+  "note": "Jan 31-Feb 3 base. Airbnb: garden-view villa, 1 bedroom plus a pull-out, sleeps 4. About 400 m from Dumaluan Beach. Airbnb shows an approximate spot",
+  "lat": 9.56316,
+  "lon": 123.80728,
   "verify": true
  },
  {
