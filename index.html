@@ -56,6 +56,12 @@
   .dot { width: 12px; height: 12px; border-radius: 50%; margin-top: 4px; flex: none; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--line); }
   .item.done .name { text-decoration: line-through; color: var(--muted); }
   .item .name { font-weight: 500; }
+  .sugsec { margin-top: 22px; border-top: 4px double var(--line); background: color-mix(in srgb, var(--muted) 9%, transparent); }
+  .sugtitle { padding: 12px 12px 2px; font-size: 13px; font-weight: 700; color: var(--muted); }
+  .sugtitle span { display: block; font-size: 12px; font-weight: 400; margin-top: 2px; }
+  .day.sug { opacity: .75; }
+  .item.sug { opacity: .65; border-left: 3px dashed var(--line); }
+  .item.sug .name { font-weight: 400; font-style: italic; }
   .item.remind .name { font-weight: 400; font-size: 13.5px; line-height: 1.35; }
   .item .meta { font-size: 12.5px; color: var(--muted); }
   .item input { margin-top: 3px; flex: none; width: 18px; height: 18px; }
@@ -275,7 +281,7 @@
   function toast(msg) { var el = $("toast"); el.textContent = msg; el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.hidden = true; }, 5500); }
 
   /* ---------- map ---------- */
-  var APP_VERSION = "2026-12-28g";
+  var APP_VERSION = "2026-12-28h";
   var themePref = "auto";
   try { themePref = localStorage.getItem("ph-theme") || "auto"; } catch (e) {}
   var dark = themePref === "dark" || (themePref === "auto" && !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches));
@@ -437,8 +443,8 @@
     return parts.join(" · ");
   }
 
-  function placeRow(p, key, note, isDone) {
-    return '<div class="item' + (isDone ? " done" : "") + '" data-id="' + p.id + '">' +
+  function placeRow(p, key, note, isDone, extra) {
+    return '<div class="item' + (isDone ? " done" : "") + (extra || "") + '" data-id="' + p.id + '">' +
       '<input type="checkbox" ' + (isDone ? "checked" : "") + ' aria-label="Mark done" data-done="' + key + '">' +
       '<span class="dot" style="background:' + (COLORS[p.type] || "#555") + '"></span>' +
       '<div><div class="name">' + esc(p.name) + (p.verify ? '<span class="badge">verify</span>' : "") + ' <span class="dist" data-dist="' + p.id + '"></span></div>' +
@@ -465,16 +471,18 @@
       if (rows) html += '<div class="day">' + esc(fmtDate(d.date) + " · " + d.title) + "</div>" + rows;
     });
     if ($("showSuggested").checked) {
+      var sug = "";
       REGION_ORDER.forEach(function (rg) {
         if (state.region !== "All" && state.region !== rg) return;
         var rows = "";
         pins.forEach(function (p) {
           if (p.region !== rg || visits[p.id]) return;
           if (hide && done[p.id]) return;
-          rows += placeRow(p, String(p.id), p.note, !!done[p.id]);
+          rows += placeRow(p, String(p.id), p.note, !!done[p.id], " sug");
         });
-        if (rows) html += '<div class="day">' + esc("Suggested · " + rg) + "</div>" + rows;
+        if (rows) sug += '<div class="day sug">' + esc(rg) + "</div>" + rows;
       });
+      if (sug) html += '<div class="sugsec"><div class="sugtitle">Ideas, not in the plan<span>Extra places near each stop. Untick Suggestions above to hide them.</span></div>' + sug + "</div>";
     }
     $("list").innerHTML = html || '<div class="note">Nothing to show</div>';
     updateDistances();
