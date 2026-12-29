@@ -32,13 +32,16 @@
   body { font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); display: flex; flex-direction: column; padding-bottom: env(safe-area-inset-bottom); }
   header { padding: 10px 16px; padding-top: max(10px, env(safe-area-inset-top)); border-bottom: 1px solid var(--line); background: var(--panel); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   header h1 { font-size: 17px; margin: 0; }
-  header, .sfx-x {
+  .hbrand { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; flex-wrap: wrap; }
+  .hbtns { display: flex; align-items: center; gap: 8px; }
+  .hbtns > * { flex: none; white-space: nowrap; }
+  .sfx-x {
     overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
     background: linear-gradient(to right, var(--panel) 30%, transparent) left center, linear-gradient(to left, var(--panel) 30%, transparent) right center,
       radial-gradient(farthest-side at 0 50%, var(--sh), transparent) left center, radial-gradient(farthest-side at 100% 50%, var(--sh), transparent) right center;
     background-color: var(--panel); background-repeat: no-repeat; background-size: 44px 100%, 44px 100%, 16px 100%, 16px 100%; background-attachment: local, local, scroll, scroll;
   }
-  header::-webkit-scrollbar, .sfx-x::-webkit-scrollbar { display: none; }
+  .sfx-x::-webkit-scrollbar { display: none; }
   #siteIcon { width: 32px; height: 32px; border-radius: 8px; object-fit: cover; flex: none; background: var(--line); }
   .vtag { color: var(--muted); font-size: 11.5px; margin-left: 2px; }
   .nt-sync { font-size: 11.5px; color: var(--muted); margin: -3px 0 6px; }
@@ -156,8 +159,9 @@
   .legend.min .row { display: none; }
   #drawerHandle, #scrim { display: none; }
   @media (max-width: 760px) {
-    header { flex-wrap: nowrap; }
-    header > * { flex: none; white-space: nowrap; }
+    header { display: block; padding-bottom: 8px; }
+    .hbrand { flex: none; width: 100%; margin-bottom: 8px; }
+    .hbtns { margin: 0 -16px; padding: 0 16px; }   /* runs edge to edge so the shadows sit at the screen edge */
     header .sub { flex: none; min-width: 0; }
     main { display: block; position: relative; overflow: hidden; }
     #map { position: absolute; inset: 0; height: auto; }
@@ -183,13 +187,17 @@
 </head>
 <body>
 <header>
-  <img id="siteIcon" src="icon.svg" alt="" width="32" height="32">
-  <h1 id="siteTitle">Philippines Trip Map</h1>
-  <span class="sub" id="siteSub">Jan 26 – Feb 26, 2027</span>
-  <button class="btn" id="siteEdit" type="button" hidden>Edit header</button>
-  <button class="btn" id="themeBtn" type="button" aria-label="Switch day or night mode">Theme</button>
-  <button class="btn" id="offlineBtn" type="button">Offline maps</button>
-  <button class="btn" id="updateBtn" type="button" aria-label="Update the app">Update app <span class="vtag" id="verTag"></span></button>
+  <div class="hbrand">
+    <img id="siteIcon" src="icon.svg" alt="" width="32" height="32">
+    <h1 id="siteTitle">Philippines Trip Map</h1>
+    <span class="sub" id="siteSub">Jan 26 – Feb 26, 2027</span>
+  </div>
+  <div class="hbtns sfx-x">
+    <button class="btn" id="siteEdit" type="button" hidden>Edit header</button>
+    <button class="btn" id="themeBtn" type="button" aria-label="Switch day or night mode">Theme</button>
+    <button class="btn" id="offlineBtn" type="button">Offline maps</button>
+    <button class="btn" id="updateBtn" type="button" aria-label="Update the app">Update app <span class="vtag" id="verTag"></span></button>
+  </div>
 </header>
 <main>
   <aside id="drawer">
@@ -356,7 +364,7 @@
   function toast(msg) { var el = $("toast"); el.textContent = msg; el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.hidden = true; }, 5500); }
 
   /* ---------- map ---------- */
-  var APP_VERSION = "2026-12-29e";
+  var APP_VERSION = "2026-12-29f";
   var themePref = "auto";
   try { themePref = localStorage.getItem("ph-theme") || "auto"; } catch (e) {}
   var dark = themePref === "dark" || (themePref === "auto" && !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches));
