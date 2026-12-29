@@ -21,18 +21,27 @@
 <style>
   :root {
     --bg: #fbfaf7; --panel: #ffffff; --ink: #1d2a30; --muted: #6a7880; --line: #e3e0d8;
-    --accent: #0b6e8f; --accent-ink: #ffffff;
+    --accent: #0b6e8f; --accent-ink: #ffffff; --sh: rgba(0,0,0,.24);
   }
-  :root[data-theme="dark"] { --bg: #11181c; --panel: #182229; --ink: #e8eef1; --muted: #93a3ac; --line: #2a3a43; --accent: #4cb5d6; --accent-ink: #08222b; }
+  :root[data-theme="dark"] { --bg: #11181c; --panel: #182229; --ink: #e8eef1; --muted: #93a3ac; --line: #2a3a43; --accent: #4cb5d6; --accent-ink: #08222b; --sh: rgba(0,0,0,.6); }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) { --bg: #11181c; --panel: #182229; --ink: #e8eef1; --muted: #93a3ac; --line: #2a3a43; --accent: #4cb5d6; --accent-ink: #08222b; }
+    :root:not([data-theme="light"]) { --bg: #11181c; --panel: #182229; --ink: #e8eef1; --muted: #93a3ac; --line: #2a3a43; --accent: #4cb5d6; --accent-ink: #08222b; --sh: rgba(0,0,0,.6); }
   }
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; }
   body { font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); display: flex; flex-direction: column; padding-bottom: env(safe-area-inset-bottom); }
   header { padding: 10px 16px; padding-top: max(10px, env(safe-area-inset-top)); border-bottom: 1px solid var(--line); background: var(--panel); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   header h1 { font-size: 17px; margin: 0; }
+  header, .sfx-x {
+    overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    background: linear-gradient(to right, var(--panel) 30%, transparent) left center, linear-gradient(to left, var(--panel) 30%, transparent) right center,
+      radial-gradient(farthest-side at 0 50%, var(--sh), transparent) left center, radial-gradient(farthest-side at 100% 50%, var(--sh), transparent) right center;
+    background-color: var(--panel); background-repeat: no-repeat; background-size: 44px 100%, 44px 100%, 16px 100%, 16px 100%; background-attachment: local, local, scroll, scroll;
+  }
+  header::-webkit-scrollbar, .sfx-x::-webkit-scrollbar { display: none; }
   #siteIcon { width: 32px; height: 32px; border-radius: 8px; object-fit: cover; flex: none; background: var(--line); }
+  .vtag { color: var(--muted); font-size: 11.5px; margin-left: 2px; }
+  .nt-sync { font-size: 11.5px; color: var(--muted); margin: -3px 0 6px; }
   .fl { display: block; font-size: 13px; color: var(--muted); margin-top: 10px; }
   .icon-row { display: flex; gap: 12px; align-items: center; margin-top: 14px; }
   #sitePrev { width: 56px; height: 56px; border-radius: 12px; object-fit: cover; background: var(--line); }
@@ -147,6 +156,9 @@
   .legend.min .row { display: none; }
   #drawerHandle, #scrim { display: none; }
   @media (max-width: 760px) {
+    header { flex-wrap: nowrap; }
+    header > * { flex: none; white-space: nowrap; }
+    header .sub { flex: none; min-width: 0; }
     main { display: block; position: relative; overflow: hidden; }
     #map { position: absolute; inset: 0; height: auto; }
     aside { position: absolute; top: 0; right: 0; bottom: 0; width: min(86vw, 400px); z-index: 1200; border-right: 0; border-left: 1px solid var(--line);
@@ -162,6 +174,11 @@
     main.open #drawerHandle { right: min(86vw, 400px); }
     main.open #drawerHandle svg { transform: rotate(180deg); }
   }
+  aside, .op, #nbList, .sfx-y {
+    background: linear-gradient(var(--panel) 30%, transparent) center top, linear-gradient(transparent, var(--panel) 70%) center bottom,
+      radial-gradient(farthest-side at 50% 0, var(--sh), transparent) center top, radial-gradient(farthest-side at 50% 100%, var(--sh), transparent) center bottom;
+    background-color: var(--panel); background-repeat: no-repeat; background-size: 100% 40px, 100% 40px, 100% 14px, 100% 14px; background-attachment: local, local, scroll, scroll;
+  }
 </style>
 </head>
 <body>
@@ -172,6 +189,7 @@
   <button class="btn" id="siteEdit" type="button" hidden>Edit header</button>
   <button class="btn" id="themeBtn" type="button" aria-label="Switch day or night mode">Theme</button>
   <button class="btn" id="offlineBtn" type="button">Offline maps</button>
+  <button class="btn" id="updateBtn" type="button" aria-label="Update the app">Update app <span class="vtag" id="verTag"></span></button>
 </header>
 <main>
   <aside id="drawer">
@@ -257,6 +275,8 @@
       <button class="btn" id="tokClear" type="button">Remove token</button>
     </div>
     <p id="tokMsg"></p>
+    <p id="syncMsg"></p>
+    <div class="op-actions"><button class="btn" id="syncNow" type="button" hidden>Sync notes now</button></div>
   </div>
 </div>
 <div id="nearby" hidden>
@@ -306,6 +326,8 @@
   var done = load();
   var notes = {};   // text notes on cards, saved in the repo (data/notes.json) with the family token
   try { notes = JSON.parse(localStorage.getItem("ph-notes") || "{}") || {}; } catch (e) {}
+  var noteQ = {};   // note changes made on this phone that are not in the repo yet: key -> { t, ts } or { del: true, ts }
+  try { noteQ = JSON.parse(localStorage.getItem("ph-notes-q") || "{}") || {}; } catch (e) {}
   // The trip day by day (itinerary.js). A place can be visited on several days, so each visit has its own tick.
   var itin = window.ITIN || [], visits = {}, routeDay = {};
   itin.forEach(function (d, di) {
@@ -334,7 +356,7 @@
   function toast(msg) { var el = $("toast"); el.textContent = msg; el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.hidden = true; }, 5500); }
 
   /* ---------- map ---------- */
-  var APP_VERSION = "2026-12-29d";
+  var APP_VERSION = "2026-12-29e";
   var themePref = "auto";
   try { themePref = localStorage.getItem("ph-theme") || "auto"; } catch (e) {}
   var dark = themePref === "dark" || (themePref === "auto" && !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches));
@@ -519,7 +541,7 @@
     if (!n && !nt) return "";
     var o = !!openLinks[key], lbl = (n ? "Links (" + n + ")" : "") + (n && nt ? " + note" : nt ? "Note" : "");
     return '<button class="lk-toggle" type="button" data-lk="' + esc(key) + '" data-lbl="' + esc(lbl) + '" aria-expanded="' + o + '">' + (o ? "Hide" : esc(lbl)) + "</button>" +
-      '<div class="lks"' + (o ? "" : " hidden") + ">" + (nt ? '<div class="nt">' + esc(nt) + "</div>" : "") +
+      '<div class="lks"' + (o ? "" : " hidden") + ">" + (nt ? '<div class="nt">' + esc(nt) + "</div>" + (noteQ[key] ? '<div class="nt-sync">Saved on this phone, not synced yet</div>' : "") : "") +
       (list || []).map(function (l) { return '<a href="' + esc(l[1]) + '"' + linkAttrs(l[1]) + ">" + esc(l[0]) + "</a>"; }).join("") + "</div>";
   }
   function placeRow(p, key, note, isDone, extra) {
@@ -1103,7 +1125,7 @@
       $("tokMsg").textContent = (j.permissions && j.permissions.push === false)
         ? "Saved, but this token looks read-only. Create one with Contents: Read and write."
         : "Saved. Photo editing is on until Mar 31, 2027.";
-      loadUser(); refreshSiteEdit(); loadNotes();
+      loadUser(); refreshSiteEdit(); loadNotes(); syncNotes();
     } catch (e) { $("tokMsg").textContent = e.message || "Could not check the token."; }
   });
   $("tokClear").addEventListener("click", function () { try { localStorage.removeItem("ph-token"); } catch (e) {} tokStatus(); refreshSiteEdit(); });
@@ -1187,11 +1209,23 @@
     } catch (e) { $("siteMsg").textContent = "Could not save: " + e.message; }
     $("siteSave").disabled = false;
   });
-  applySite(); refreshSiteEdit(); loadSite(); loadNotes();
+  applySite(); refreshSiteEdit(); loadSite(); loadNotes(); syncNotes(); showSync();
 
   /* ---------- notes on cards: double-tap a card (needs the family token) ---------- */
   var noteKey = null;
-  function persistNotes() { try { localStorage.setItem("ph-notes", JSON.stringify(notes)); } catch (e) {} }
+  function persistNotes() { try { localStorage.setItem("ph-notes", JSON.stringify(notes)); localStorage.setItem("ph-notes-q", JSON.stringify(noteQ)); } catch (e) {} }
+  function pendingCount() { return Object.keys(noteQ).length; }
+  var syncErr = "";
+  function showSync() {
+    var n = pendingCount();
+    $("syncMsg").textContent = n ? n + " note change" + (n > 1 ? "s" : "") + " saved on this phone, waiting to sync." + (syncErr ? " Last try: " + syncErr + "." : "") : (getToken() ? "All notes are synced." : "");
+    $("syncNow").hidden = !n;
+  }
+  function applyQueue(base) {   // the notes as this phone sees them: the saved ones plus changes not yet synced
+    var m = {}; Object.keys(base).forEach(function (k) { m[k] = base[k]; });
+    Object.keys(noteQ).forEach(function (k) { if (noteQ[k].del) delete m[k]; else m[k] = { t: noteQ[k].t, ts: noteQ[k].ts }; });
+    return m;
+  }
   function openNote(key, row) {
     if (!getToken()) { toast("Notes need the family token. Paste it in Offline maps first."); return; }
     var nm = row.querySelector(".name");
@@ -1212,30 +1246,54 @@
     }
     throw new Error("busy, please try again");
   }
-  async function saveNote(text) {
-    var key = noteKey;
-    $("noteSave").disabled = $("noteDel").disabled = true; $("noteMsg").textContent = "Saving…";
-    try {
-      var cur = await updateNotesJson(function (c) { if (text) c.notes[key] = { t: text, ts: Date.now() }; else delete c.notes[key]; });
-      notes = cur.notes || {}; persistNotes();
-      if (text) openLinks[key] = true;
-      $("noteDlg").hidden = true; render(false); toast(text ? "Note saved." : "Note removed.");
-    } catch (e) { $("noteMsg").textContent = "Could not save: " + e.message; }
-    $("noteSave").disabled = $("noteDel").disabled = false;
+  function saveNote(text) {   // saved on the phone first, so it works with no signal, then synced
+    var key = noteKey, ts = Date.now();
+    if (text) { notes[key] = { t: text, ts: ts }; noteQ[key] = { t: text, ts: ts }; }
+    else { delete notes[key]; noteQ[key] = { del: true, ts: ts }; }
+    persistNotes(); if (text) openLinks[key] = true;
+    $("noteDlg").hidden = true; render(false); showSync();
+    toast(navigator.onLine === false ? "Saved on this phone. It syncs when you are back online." : text ? "Note saved." : "Note removed.");
+    syncNotes();
   }
   $("noteSave").addEventListener("click", function () { saveNote($("noteText").value.trim()); });
   $("noteDel").addEventListener("click", function () { if (window.confirm("Delete this note for everyone?")) saveNote(""); });
   $("noteCancel").addEventListener("click", function () { $("noteDlg").hidden = true; });
+  var syncing = false, retryT = null;
+  async function syncNotes() {
+    if (syncing || !pendingCount() || !getToken() || navigator.onLine === false) return;
+    syncing = true; syncErr = "";
+    var sent = {}; Object.keys(noteQ).forEach(function (k) { sent[k] = noteQ[k].ts; });   // the changes this round carries
+    try {
+      var cur = await updateNotesJson(function (c) {
+        Object.keys(sent).forEach(function (k) {
+          var q = noteQ[k]; if (!q) return;
+          var srv = c.notes[k];
+          if (srv && srv.ts > q.ts) return;   // someone saved a newer note meanwhile: keep theirs
+          if (q.del) delete c.notes[k]; else c.notes[k] = { t: q.t, ts: q.ts };
+        });
+      });
+      Object.keys(sent).forEach(function (k) { if (noteQ[k] && noteQ[k].ts === sent[k]) delete noteQ[k]; });
+      notes = applyQueue(cur.notes || {}); persistNotes(); render(false);
+    } catch (e) {
+      syncErr = e.message || "failed";
+      clearTimeout(retryT); retryT = setTimeout(syncNotes, 60000);   // stays on the phone, try again in a minute
+    }
+    syncing = false; showSync();
+  }
   async function loadNotes() {
     try {
       var hd = { Accept: "application/vnd.github.raw+json" }, t = getToken(); if (t) hd.Authorization = "Bearer " + t;
       var r = await fetch(ghUrl("data/notes.json") + "?ref=" + BRANCH + "&_=" + Date.now(), { headers: hd, cache: "no-store" });
       if (!r.ok) return;   // 404 means nobody has written a note yet
-      var nn = (await r.json()).notes || {};
+      var nn = applyQueue((await r.json()).notes || {});
       if (JSON.stringify(nn) === JSON.stringify(notes)) return;
       notes = nn; persistNotes(); render(false);
     } catch (e) { /* offline: keep the saved copy */ }
   }
+  $("syncNow").addEventListener("click", function () { syncErr = ""; syncNotes(); });
+  window.addEventListener("online", function () { syncNotes(); loadNotes(); });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) { syncNotes(); loadNotes(); } });
+  $("offlineBtn").addEventListener("click", showSync);
 
   /* ---------- offline downloads ---------- */
   var busy = false;
@@ -1324,7 +1382,8 @@
     saveView();
     location.reload();   // the map style is chosen at load, so reload to apply it
   });
-  $("ver").textContent = APP_VERSION;
+  $("ver").textContent = APP_VERSION; $("verTag").textContent = "v" + APP_VERSION;
+  $("updateBtn").addEventListener("click", function () { this.firstChild.textContent = "Updating… "; $("opUpdate").click(); });
   // Update: drop the cached app files and re-check; downloaded maps and ticks are kept.
   $("opUpdate").addEventListener("click", async function () {
     $("opMsg").textContent = "Updating…";
@@ -1335,7 +1394,8 @@
   });
   // Reset: remove the service worker, every cache (including downloaded maps) and saved settings.
   $("opReset").addEventListener("click", async function () {
-    if (!window.confirm("Remove the offline maps, your ticks and settings, and reload the app?")) return;
+    var q = pendingCount();
+    if (!window.confirm((q ? q + " note change" + (q > 1 ? "s are" : " is") + " not synced yet and would be lost. " : "") + "Remove the offline maps, your ticks and settings, and reload the app?")) return;
     try { (await navigator.serviceWorker.getRegistrations()).forEach(function (r) { r.unregister(); }); } catch (e) {}
     try { if (window.caches) (await caches.keys()).forEach(function (k) { caches["delete"](k); }); } catch (e) {}
     try { localStorage.clear(); } catch (e) {}
