@@ -56,6 +56,7 @@
   .dot { width: 12px; height: 12px; border-radius: 50%; margin-top: 4px; flex: none; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--line); }
   .item.done .name { text-decoration: line-through; color: var(--muted); }
   .item .name { font-weight: 500; }
+  .item.remind .name { font-weight: 400; font-size: 13.5px; line-height: 1.35; }
   .item .meta { font-size: 12.5px; color: var(--muted); }
   .item input { margin-top: 3px; flex: none; width: 18px; height: 18px; }
   .item > div { min-width: 0; flex: 1; }
@@ -274,7 +275,7 @@
   function toast(msg) { var el = $("toast"); el.textContent = msg; el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.hidden = true; }, 5500); }
 
   /* ---------- map ---------- */
-  var APP_VERSION = "2026-12-28f";
+  var APP_VERSION = "2026-12-28g";
   var themePref = "auto";
   try { themePref = localStorage.getItem("ph-theme") || "auto"; } catch (e) {}
   var dark = themePref === "dark" || (themePref === "auto" && !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches));
@@ -453,6 +454,13 @@
         var key = p.id + "@" + d.date, isDone = !!done[key];
         if (hide && isDone) return;
         rows += placeRow(p, key, pl[1] || p.note, isDone);
+      });
+      // reminders follow the places; on days with no places they only show under All
+      if (rows || state.region === "All") (d.notes || []).forEach(function (t, i) {
+        var key = "r:" + d.date + ":" + i, isDone = !!done[key];
+        if (hide && isDone) return;
+        rows += '<div class="item remind' + (isDone ? " done" : "") + '"><input type="checkbox" ' + (isDone ? "checked" : "") + ' aria-label="Mark done" data-done="' + key + '">' +
+          '<span class="dot" style="background:#b45309;border-radius:3px"></span><div><div class="name">' + esc(t) + "</div></div></div>";
       });
       if (rows) html += '<div class="day">' + esc(fmtDate(d.date) + " · " + d.title) + "</div>" + rows;
     });
