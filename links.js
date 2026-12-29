@@ -87,6 +87,21 @@ window.LK = {
     ["Manila to Busuanga (Coron) flights (12Go)", "https://12go.asia/en/travel/manila/busuanga/"],
     ["Manila to Busuanga flights (Kupi)", "https://kupi.com/en/flights/from-manila/to-busuanga"],
     ["AirSWIFT to Busuanga (Trip.com)", "https://ph.trip.com/flights/airline-t6/airswift-airline-flight-to-usu"]],
+  coronBook: [
+    ["Island hopping in Coron, the complete 2026 guide (Travel Around the Philippines)", "https://travelaroundthephilippines.com/island-hopping-coron/"],
+    ["Coron private boat tour: prices and routes (Philippines Travel Concierge)", "https://philippinestravelconcierge.com/palawan/coron/island-hopping/private-boat/"],
+    ["Coron island hopping: 6 tours compared, fees, best times (Inside Phils)", "https://insidephils.com/coron/island-hopping/"],
+    ["Coron island hopping guide 2026 (Travel with CMT)", "https://travelwithcmt.com/coron-island-hopping-guide/"]],
+  elnidoBook: [
+    ["El Nido island hopping tours A to D compared (In El Nido)", "https://www.inelnido.com/guides/el-nido-island-hopping"],
+    ["El Nido island hopping cost 2026, complete price guide", "https://www.elnidohotelsranking.com/el-nido-island-hopping-cost-price-guide-2026/"],
+    ["El Nido island hopping 2026: tours A, B, C and D (Isla Visit)", "https://islavisit.com/el-nido-island-hopping-tours/"],
+    ["Island Hopping El Nido, tours and booking", "https://islandhoppingelnido.com/"]],
+  zipline: [
+    ["El Nido zipline, one-way ride and price (Expedia)", "https://www.expedia.com/things-to-do/el-nido-palawan-zipline-one-way.a50704349.activity-details"],
+    ["El Nido Zipline, Palawan Zipline Adventure Inc (Wanderlog)", "https://wanderlog.com/place/details/1817069/elnido-zipline-palawan-zipline-adventure-inc"],
+    ["Las Cabañas Beach zip line (Forever Vacation)", "https://forevervacation.com/el-nido/las-cabanas-beach-zip-line"],
+    ["Marimegmeg (Las Cabañas) Beach (Lonely Planet)", "https://www.lonelyplanet.com/points-of-interest/maremegmeg-beach/1577988"]],
   scooter: [
     ["Rides R Us on Facebook (the page you found; message them for a quote)", "https://www.facebook.com/rides.r.us.2024/"],
     ["Siargao motorbike rental, example prices and delivery (Klook)", "https://www.klook.com/en-PH/activity/83890-siargao-motorbike-rental/"],
@@ -134,6 +149,11 @@ window.PIN_LINKS = {
   "NAIA Airport": LK.eva.concat(LK.ppsManila.slice(0, 2)).concat(LK.whyPps.slice(0, 1)),
   "Coron Port": LK.corElnidoFerry.concat(LK.coronBoat),
   "Busuanga Airport": LK.cebCoron.concat(LK.whyPps.slice(0, 1)),
+  "Kayangan Lake": LK.coronBook,
+  "Big Lagoon": LK.elnidoBook,
+  "Las Cabañas Beach": LK.zipline,
+  "Marimegmeg Beach": LK.zipline.slice(3),
+  "El Nido Zipline (Las Cabañas)": LK.zipline,
   "Lusno Falls": [["Lusno Falls guide (Journeyera)", "https://www.journeyera.com/lusno-falls-cebu/"], ["Lusno Falls, Ronda (Cebu Daily News)", "https://cebudailynews.inquirer.net/?p=369127"], ["Why Mt Sinai and Lusno Falls are worth the drive (Sugbo)", "https://sugbo.ph/?p=121839"]],
   "Casino Peak": [["Casino Peak hike guide (Journeyera)", "https://www.journeyera.com/casino-peak-hike-lugsangan/"], ["Casino Peak ultimate guide (Jonny Melon)", "https://www.jonnymelon.com/casino-peak-cebu/"], ["Finding freedom on Casino Peak (Sugbo)", "https://sugbo.ph/?p=120786"]]
 };
@@ -144,7 +164,9 @@ window.ROUTE_LINKS = {
   "air-ceb-iao": LK.cebSiargao,
   "air-ceb-usu": LK.cebCoron,
   "boat-cor-eln": LK.corElnidoFerry,
-  "boat-coron": LK.coronBoat,
+  "boat-coron": LK.coronBoat.concat(LK.coronBook),
+  "boat-tour-a": LK.elnidoBook,
+  "eln-cabanas": LK.zipline,
   "eln-pps": LK.elnidoPps,
   "air-pps-mnl": LK.ppsManila.concat(LK.whyPps),
   "ceb-kawasan": LK.kawasanCheck.concat(LK.kawasanInfo)

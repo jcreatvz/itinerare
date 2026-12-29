@@ -266,10 +266,10 @@ window.PINS = [
  {
   "id": 24,
   "region": "El Nido",
-  "date": null,
-  "type": "suggested",
+  "date": "2027-02-14",
+  "type": "beach",
   "name": "Las Cabañas Beach",
-  "note": "Sunset beach, a swap for Corong-Corong if you have the energy",
+  "note": "Sunset beach, about 15 min by tricycle from town. The zipline is on the cliffs above it",
   "lat": 11.1456551,
   "lon": 119.3958072,
   "verify": false
@@ -321,10 +321,10 @@ window.PINS = [
  {
   "id": 29,
   "region": "El Nido",
-  "date": "2027-02-14",
-  "type": "beach",
+  "date": null,
+  "type": "suggested",
   "name": "Nacpan Beach",
-  "note": "~45 min by van",
+  "note": "Far: about 22 km, 45 min each way, a long day. Good if you have time to spare",
   "lat": 11.3221455,
   "lon": 119.4283752,
   "verify": false
@@ -332,10 +332,10 @@ window.PINS = [
  {
   "id": 30,
   "region": "El Nido",
-  "date": "2027-02-14",
-  "type": "beach",
+  "date": null,
+  "type": "suggested",
   "name": "Calitang Beach",
-  "note": "",
+  "note": "Next to Nacpan, same long trip. Good if you have time to spare",
   "lat": 11.3083429,
   "lon": 119.418554,
   "verify": false
@@ -365,10 +365,10 @@ window.PINS = [
  {
   "id": 33,
   "region": "Coron",
-  "date": "2027-02-11",
-  "type": "nature",
+  "date": null,
+  "type": "suggested",
   "name": "Maquinit Hot Spring",
-  "note": "Valentine's day dinner in town",
+  "note": "Spare-time idea: a hot soak 10 min from Coron town",
   "lat": 11.9916467,
   "lon": 120.2285924,
   "verify": false
@@ -662,10 +662,10 @@ window.PINS = [
  {
   "id": 61,
   "region": "El Nido",
-  "date": null,
-  "type": "suggested",
+  "date": "2027-02-14",
+  "type": "beach",
   "name": "Marimegmeg Beach",
-  "note": "Sunset",
+  "note": "The same stretch as Las Cabañas, a short walk along the beach",
   "lat": 11.1468908,
   "lon": 119.3969635,
   "verify": false
@@ -679,17 +679,6 @@ window.PINS = [
   "note": "Easy snorkel 10 min from town, a good last-day stop",
   "lat": 11.983837,
   "lon": 120.2298684,
-  "verify": false
- },
- {
-  "id": 63,
-  "region": "Coron",
-  "date": null,
-  "type": "suggested",
-  "name": "Calauit Safari Park",
-  "note": "Long day trip, giraffes",
-  "lat": 12.2795271,
-  "lon": 119.8848727,
   "verify": false
  },
  {
@@ -911,5 +900,16 @@ window.PINS = [
   "lat": 9.78246,
   "lon": 126.15079,
   "verify": true
+ },
+ {
+  "id": 85,
+  "region": "El Nido",
+  "date": null,
+  "type": "suggested",
+  "name": "El Nido Zipline (Las Cabañas)",
+  "note": "Optional. Over the sea to a small island and back, about 750 m. Ask about age and weight limits, so probably not for the baby. Photos cost extra",
+  "lat": 11.14492,
+  "lon": 119.39452,
+  "verify": false
  }
 ];
