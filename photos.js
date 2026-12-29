@@ -167,14 +167,6 @@ window.PHOTOS={
   "page": "Taal, Batangas",
   "how": "wikipedia"
  },
- "casa-gorordo-museum": {
-  "f": "photos/casa-gorordo-museum.jpg",
-  "author": "CharMel Creations",
-  "lic": "CC BY-SA 4.0",
-  "src": "https://commons.wikimedia.org/wiki/File:Casa_Gorordo_Cebu.jpg",
-  "page": "Casa Gorordo Museum",
-  "how": "wikipedia"
- },
  "hinagdanan-cave": {
   "f": "photos/hinagdanan-cave.jpg",
   "author": "Deepak-nsk",

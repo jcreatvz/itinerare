@@ -57,18 +57,18 @@ window.PINS = [
  {
   "id": 5,
   "region": "Cebu",
-  "date": null,
-  "type": "suggested",
+  "date": "2027-01-30",
+  "type": "beach",
   "name": "Panagsama Beach, Moalboal",
-  "note": "Swap for Casino Peak: turtle snorkel, 25 min from Lusno Falls",
-  "lat": 9.9379141,
-  "lon": 123.3926289,
+  "note": "Sardine run and turtles: swim out from the shore, mornings to early afternoon. Rocky entry, bring water shoes",
+  "lat": 9.94661,
+  "lon": 123.36635,
   "verify": false
  },
  {
   "id": 6,
   "region": "Cebu",
-  "date": "2027-01-31",
+  "date": "2027-02-03",
   "type": "transport",
   "name": "Cebu Pier 1",
   "note": "Fast ferry to Tagbilaran, about 2 h. Be here 60 min early. The Feb 3 ferry lands here",
@@ -79,7 +79,7 @@ window.PINS = [
  {
   "id": 7,
   "region": "Bohol",
-  "date": "2027-01-31",
+  "date": "2027-02-03",
   "type": "transport",
   "name": "Tagbilaran Port",
   "note": "Ferry arrives here. The Feb 3 ferry back to Cebu leaves from here, take a morning boat",
@@ -93,7 +93,7 @@ window.PINS = [
   "date": "2027-01-31",
   "type": "beach",
   "name": "Dumaluan Beach",
-  "note": "Calm beach, good for the baby. 23 min from the port",
+  "note": "Calm beach, good for the baby. 15 min from Momo Beach",
   "lat": 9.5594298,
   "lon": 123.8077059,
   "verify": false
@@ -605,17 +605,6 @@ window.PINS = [
   "verify": false
  },
  {
-  "id": 55,
-  "region": "Cebu",
-  "date": "2027-01-31",
-  "type": "sight",
-  "name": "Casa Gorordo Museum",
-  "note": "Easy morning walk if there is time",
-  "lat": 10.299915,
-  "lon": 123.904823,
-  "verify": false
- },
- {
   "id": 56,
   "region": "Cebu",
   "date": null,
@@ -742,7 +731,7 @@ window.PINS = [
   "date": "2027-01-28",
   "type": "stay",
   "name": "Stay area: Cebu Business Park",
-  "note": "Jan 28-31 base. 10-15 min to the old town, supermarkets and hospitals close",
+  "note": "Jan 28-29 base. 10-15 min to the old town, supermarkets and hospitals close",
   "lat": 10.3162,
   "lon": 123.9059,
   "verify": true
@@ -750,10 +739,10 @@ window.PINS = [
  {
   "id": 68,
   "region": "Cebu",
-  "date": "2027-01-30",
-  "type": "nature",
+  "date": null,
+  "type": "suggested",
   "name": "Lusno Falls",
-  "note": "Wade-in pool, 5-10 min walk, no entry fee. Wet rocks. Turn at the Anajao Barangay Hall",
+  "note": "Parked for now: 2.5-3 h each way from Cebu City, no entry fee",
   "lat": 9.9912822,
   "lon": 123.5061157,
   "verify": false
@@ -761,23 +750,12 @@ window.PINS = [
  {
   "id": 69,
   "region": "Cebu",
-  "date": "2027-01-30",
-  "type": "nature",
+  "date": null,
+  "type": "suggested",
   "name": "Casino Peak",
-  "note": "Mantalongon highlands, cooler air. Steep, unmarked trail, ask a local guide. Baby in a carrier",
+  "note": "Parked for now: far, and the trail is steep with no marked path",
   "lat": 9.8073146,
   "lon": 123.4363719,
-  "verify": false
- },
- {
-  "id": 70,
-  "region": "Cebu",
-  "date": "2027-01-31",
-  "type": "beach",
-  "name": "Mactan Newtown Beach",
-  "note": "Beach hour before the ferry, 30 min from Pier 1. A resort day pass gives shade and a rinse",
-  "lat": 10.303438,
-  "lon": 124.01929,
   "verify": false
  },
  {
@@ -845,5 +823,60 @@ window.PINS = [
   "lat": 11.9995,
   "lon": 120.204,
   "verify": true
+ },
+ {
+  "id": 77,
+  "region": "Cebu",
+  "date": "2027-01-30",
+  "type": "nature",
+  "name": "Kawasan Falls",
+  "note": "Level 1 swimming pools, entry about 200 pesos, cash only. Go when it opens, it gets crowded. Slippery steps",
+  "lat": 9.802,
+  "lon": 123.37394,
+  "verify": false
+ },
+ {
+  "id": 78,
+  "region": "Cebu",
+  "date": "2027-01-30",
+  "type": "stay",
+  "name": "Stay: Laguno St, Moalboal",
+  "note": "Jan 30 night. Airbnb on Laguno St in town. Exact house position approximate, check the listing",
+  "lat": 9.937129,
+  "lon": 123.3918841,
+  "verify": true
+ },
+ {
+  "id": 79,
+  "region": "Cebu",
+  "date": "2027-01-30",
+  "type": "beach",
+  "name": "Moalboal White Beach",
+  "note": "Basdaku. The sandy beach, calmer than Panagsama. About 4.5 km north",
+  "lat": 9.98538,
+  "lon": 123.36918,
+  "verify": false
+ },
+ {
+  "id": 80,
+  "region": "Cebu",
+  "date": "2027-01-31",
+  "type": "transport",
+  "name": "Quartel Beach, Oslob",
+  "note": "The boat to Panglao leaves from here, once a day at 11:30. Be here by 11:00. Position approximate",
+  "lat": 9.520449,
+  "lon": 123.4333338,
+  "verify": true
+ },
+ {
+  "id": 81,
+  "region": "Bohol",
+  "date": "2027-01-31",
+  "type": "transport",
+  "name": "Momo Beach, Panglao",
+  "note": "The boat lands here, about 1:00 pm. No dock, you step off by small boat",
+  "lat": 9.60033,
+  "lon": 123.75366,
+  "verify": false
  }
 ];
