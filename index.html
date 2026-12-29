@@ -35,13 +35,13 @@
   .hbrand { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; flex-wrap: wrap; }
   .hbtns { display: flex; align-items: center; gap: 8px; }
   .hbtns > * { flex: none; white-space: nowrap; }
-  .sfx-x {
-    overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
-    background: linear-gradient(to right, var(--panel) 30%, transparent) left center, linear-gradient(to left, var(--panel) 30%, transparent) right center,
-      radial-gradient(farthest-side at 0 50%, var(--sh), transparent) left center, radial-gradient(farthest-side at 100% 50%, var(--sh), transparent) right center;
-    background-color: var(--panel); background-repeat: no-repeat; background-size: 44px 100%, 44px 100%, 16px 100%, 16px 100%; background-attachment: local, local, scroll, scroll;
-  }
-  .sfx-x::-webkit-scrollbar { display: none; }
+  /* A scrolling row or list fades out at the edge that has more to scroll (the fade is set from JS: --fl --fr --ft --fb). */
+  .fx-x { overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--fl, 0px), #000 calc(100% - var(--fr, 0px)), transparent 100%);
+            mask-image: linear-gradient(to right, transparent 0, #000 var(--fl, 0px), #000 calc(100% - var(--fr, 0px)), transparent 100%); }
+  .fx-x::-webkit-scrollbar { display: none; }
+  .fx-y { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--ft, 0px), #000 calc(100% - var(--fb, 0px)), transparent 100%);
+                  mask-image: linear-gradient(to bottom, transparent 0, #000 var(--ft, 0px), #000 calc(100% - var(--fb, 0px)), transparent 100%); }
   #siteIcon { width: 32px; height: 32px; border-radius: 8px; object-fit: cover; flex: none; background: var(--line); }
   .vtag { color: var(--muted); font-size: 11.5px; margin-left: 2px; }
   .nt-sync { font-size: 11.5px; color: var(--muted); margin: -3px 0 6px; }
@@ -55,8 +55,9 @@
   .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
   .btn:disabled { opacity: .5; cursor: default; }
   main { flex: 1; min-height: 0; display: grid; grid-template-columns: 360px 1fr; }
-  aside { border-right: 1px solid var(--line); background: var(--panel); overflow-y: auto; display: flex; flex-direction: column; min-height: 0; -webkit-overflow-scrolling: touch; }
+  aside { border-right: 1px solid var(--line); background: var(--panel); overflow: hidden; display: flex; flex-direction: column; min-height: 0; -webkit-overflow-scrolling: touch; }
   #map { height: 100%; width: 100%; }
+  #list { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
   .controls { padding: 10px 12px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--panel); z-index: 2; }
   .tabs { display: flex; gap: 6px; margin-bottom: 8px; }
   .tab { flex: 1; border: 1px solid var(--line); background: transparent; border-radius: 8px; padding: 6px; font-size: 14px; cursor: pointer; }
@@ -181,11 +182,6 @@
     main.open #drawerHandle { right: min(86vw, 400px); }
     main.open #drawerHandle svg { transform: rotate(180deg); }
   }
-  aside, .op, #nbList, .sfx-y {
-    background: linear-gradient(var(--panel) 30%, transparent) center top, linear-gradient(transparent, var(--panel) 70%) center bottom,
-      radial-gradient(farthest-side at 50% 0, var(--sh), transparent) center top, radial-gradient(farthest-side at 50% 100%, var(--sh), transparent) center bottom;
-    background-color: var(--panel); background-repeat: no-repeat; background-size: 100% 40px, 100% 40px, 100% 14px, 100% 14px; background-attachment: local, local, scroll, scroll;
-  }
 </style>
 </head>
 <body>
@@ -195,7 +191,7 @@
     <h1 id="siteTitle">Philippines Trip Map</h1>
     <span class="sub" id="siteSub">Jan 26 – Feb 26, 2027</span>
   </div>
-  <div class="hbtns sfx-x">
+  <div class="hbtns fx-x">
     <button class="btn" id="siteEdit" type="button" hidden>Edit header</button>
     <button class="btn" id="themeBtn" type="button" aria-label="Switch day or night mode">Theme</button>
     <button class="btn" id="offlineBtn" type="button">Offline maps</button>
@@ -209,15 +205,15 @@
         <button class="tab" role="tab" id="tabPlaces" aria-selected="true" type="button">Places</button>
         <button class="tab" role="tab" id="tabRoutes" aria-selected="false" type="button">Routes</button>
       </div>
-      <div class="chips sfx-x" id="regions" role="group" aria-label="Region"></div>
-      <div class="toggles sfx-x">
+      <div class="chips fx-x" id="regions" role="group" aria-label="Region"></div>
+      <div class="toggles fx-x">
         <label id="sugLabel"><input type="checkbox" id="showSuggested" checked> Suggestions</label>
         <label><input type="checkbox" id="showRoutes" checked> Routes on map</label>
         <label id="hideLabel"><input type="checkbox" id="hideDone"> Hide done</label>
         <label id="hideNotesLabel"><input type="checkbox" id="hideNotes"> Hide reminders</label>
       </div>
     </div>
-    <div id="list"></div>
+    <div id="list" class="fx-y"></div>
   </aside>
   <div id="map"></div>
   <div id="scrim"></div>
@@ -228,7 +224,7 @@
 </main>
 
 <div id="noteDlg" hidden>
-  <div class="op" role="dialog" aria-label="Note">
+  <div class="op fx-y" role="dialog" aria-label="Note">
     <h2>Note</h2>
     <p id="noteFor"></p>
     <textarea id="noteText" rows="7" maxlength="2000" placeholder="Write a note for this card"></textarea>
@@ -241,7 +237,7 @@
   </div>
 </div>
 <div id="siteDlg" hidden>
-  <div class="op" role="dialog" aria-label="Edit header">
+  <div class="op fx-y" role="dialog" aria-label="Edit header">
     <h2>Edit header</h2>
     <p>Saved for everyone. Other phones show it within a few minutes.</p>
     <label class="fl">Title<input id="siteTitleIn" type="text" maxlength="60" autocomplete="off"></label>
@@ -262,7 +258,7 @@
   </div>
 </div>
 <div id="offlinePanel" hidden>
-  <div class="op" role="dialog" aria-label="Offline maps">
+  <div class="op fx-y" role="dialog" aria-label="Offline maps">
     <h2>Offline maps</h2>
     <p>Download once on Wi-Fi. The street maps then work with no signal, and so do your pins and routes. Save the page to your Home Screen first so iPhone keeps the files.</p>
     <div id="opList"></div>
@@ -368,7 +364,7 @@
   function toast(msg) { var el = $("toast"); el.textContent = msg; el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.hidden = true; }, 5500); }
 
   /* ---------- map ---------- */
-  var APP_VERSION = "2026-12-30f";
+  var APP_VERSION = "2026-12-30g";
   var themePref = "auto";
   try { themePref = localStorage.getItem("ph-theme") || "auto"; } catch (e) {}
   var dark = themePref === "dark" || (themePref === "auto" && !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches));
@@ -1309,6 +1305,22 @@
   window.addEventListener("online", function () { syncNotes(); loadNotes(); });
   document.addEventListener("visibilitychange", function () { if (!document.hidden) { syncNotes(); loadNotes(); } });
   $("offlineBtn").addEventListener("click", showSync);
+
+  /* ---------- edge fades on scrolling rows and lists ---------- */
+  function initFade(el, ax) {
+    function put(k, on) { el.style.setProperty(k, on ? "36px" : "0px"); }
+    function up() {
+      if (ax === "x") { var mx = el.scrollWidth - el.clientWidth; put("--fl", el.scrollLeft > 2); put("--fr", el.scrollLeft < mx - 2); }
+      else { var my = el.scrollHeight - el.clientHeight; put("--ft", el.scrollTop > 2); put("--fb", el.scrollTop < my - 2); }
+    }
+    el.addEventListener("scroll", up, { passive: true });
+    window.addEventListener("resize", up);
+    try { new ResizeObserver(up).observe(el); } catch (e) {}
+    try { new MutationObserver(up).observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] }); } catch (e) {}
+    up();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".fx-x"), function (el) { initFade(el, "x"); });
+  Array.prototype.forEach.call(document.querySelectorAll(".fx-y"), function (el) { initFade(el, "y"); });
 
   /* ---------- offline downloads ---------- */
   var busy = false;
