@@ -1,5 +1,5 @@
 var APP = "ph-trip-app-v5";
-var SHELL = ["./", "index.html", "pins.js", "photos.js", "routes.js", "basemap.js", "tiles/manifest.js",
+var SHELL = ["./", "index.html", "pins.js", "photos.js", "routes.js", "itinerary.js", "basemap.js", "tiles/manifest.js",
   "vendor/leaflet.js", "vendor/leaflet.css", "vendor/pmtiles.js", "vendor/protomaps-leaflet.js",
   "vendor/images/layers.png", "vendor/images/layers-2x.png",
   "manifest.webmanifest", "icon.svg", "apple-touch-icon.png", "icon-192.png", "icon-512.png"];

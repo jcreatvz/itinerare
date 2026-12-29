@@ -224,6 +224,7 @@
 <script src="pins.js"></script>
 <script src="photos.js"></script>
 <script src="routes.js"></script>
+<script src="itinerary.js"></script>
 <script>
 (function () {
   "use strict";
@@ -245,6 +246,23 @@
   function load() { try { return JSON.parse(localStorage.getItem("ph-done") || "{}"); } catch (e) { return {}; } }
   function save(v) { try { localStorage.setItem("ph-done", JSON.stringify(v)); } catch (e) {} }
   var done = load();
+  // The trip day by day (itinerary.js). A place can be visited on several days, so each visit has its own tick.
+  var itin = window.ITIN || [], visits = {}, routeDay = {};
+  itin.forEach(function (d, di) {
+    d.places.forEach(function (pl) {
+      var p = pinByName[pl[0]]; if (!p) return;
+      (visits[p.id] = visits[p.id] || []).push({ date: d.date, key: p.id + "@" + d.date });
+    });
+    d.routes.forEach(function (rid, ri) { routeDay[rid] = di * 100 + ri; });
+  });
+  // ticks saved before the day-by-day lists belonged to the place: hand them to its first visit
+  (function () {
+    var moved = false;
+    Object.keys(done).forEach(function (k) { if (k.indexOf("@") < 0 && visits[k]) { done[visits[k][0].key] = true; delete done[k]; moved = true; } });
+    if (moved) save(done);
+  })();
+  function allDone(p) { var v = visits[p.id]; return v ? v.every(function (x) { return done[x.key]; }) : !!done[p.id]; }
+  function shortDate(d) { return new Date(d + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }); }
   var state = { region: "All", tab: "places", selRoute: null };
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -256,7 +274,7 @@
   function toast(msg) { var el = $("toast"); el.textContent = msg; el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.hidden = true; }, 5500); }
 
   /* ---------- map ---------- */
-  var APP_VERSION = "2026-12-28e";
+  var APP_VERSION = "2026-12-28f";
   var themePref = "auto";
   try { themePref = localStorage.getItem("ph-theme") || "auto"; } catch (e) {}
   var dark = themePref === "dark" || (themePref === "auto" && !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches));
@@ -346,7 +364,7 @@
   function visiblePin(p) {
     if (state.region !== "All" && p.region !== state.region) return false;
     if (p.type === "suggested" && !$("showSuggested").checked) return false;
-    if ($("hideDone").checked && done[p.id]) return false;
+    if ($("hideDone").checked && allDone(p)) return false;
     return true;
   }
   function visibleRoute(r) { return state.region === "All" || r.region === state.region; }
@@ -354,7 +372,7 @@
   function icon(p) {
     var c = COLORS[p.type] || "#555";
     var style = p.verify ? "border:2px dashed #fff;" : "border:2px solid #fff;";
-    var op = done[p.id] ? "opacity:.45;" : "";
+    var op = allDone(p) ? "opacity:.45;" : "";
     return L.divIcon({
       className: "",
       html: '<div style="width:18px;height:18px;border-radius:50%;background:' + c + ";" + style + op + 'box-shadow:0 1px 3px rgba(0,0,0,.45)"></div>',
@@ -363,7 +381,7 @@
   }
   function popup(p) {
     return photoHtml(p) + '<div class="pop-name">' + esc(p.name) + '</div>' +
-      '<div class="pop-meta">' + esc(p.region) + " · " + esc(fmtDate(p.date)) + (p.note ? "<br>" + esc(p.note) : "") +
+      '<div class="pop-meta">' + esc(p.region) + " · " + esc(visits[p.id] ? visits[p.id].map(function (v) { return shortDate(v.date); }).join(", ") : "Suggested") + (p.note ? "<br>" + esc(p.note) : "") +
       (p.verify ? "<br><em>Position approximate, check in Google Maps</em>" : "") + "</div>" +
       '<div class="pop-links"><a href="' + gmapsPlaceUrl(p) + '" target="_blank" rel="noopener">Google Maps</a>' +
       '<a href="' + gmapsDir(p) + '" target="_blank" rel="noopener">Directions</a>' +
@@ -418,35 +436,50 @@
     return parts.join(" · ");
   }
 
-  function renderPlaces(shown) {
-    var groups = {}, order = [];
-    shown.forEach(function (p) {
-      var k = p.date || "zzzz-" + p.region;
-      if (!groups[k]) { groups[k] = []; order.push(k); }
-      groups[k].push(p);
-    });
-    order.sort();
-    var html = "";
-    order.forEach(function (k) {
-      var first = groups[k][0];
-      html += '<div class="day">' + esc(first.date ? fmtDate(first.date) + " · " + first.region : "Suggested · " + first.region) + "</div>";
-      groups[k].forEach(function (p) {
-        html += '<div class="item' + (done[p.id] ? " done" : "") + '" data-id="' + p.id + '">' +
-          '<input type="checkbox" ' + (done[p.id] ? "checked" : "") + ' aria-label="Mark done" data-done="' + p.id + '">' +
-          '<span class="dot" style="background:' + (COLORS[p.type] || "#555") + '"></span>' +
-          '<div><div class="name">' + esc(p.name) + (p.verify ? '<span class="badge">verify</span>' : "") + ' <span class="dist" data-dist="' + p.id + '"></span></div>' +
-          '<div class="meta">' + esc(p.note || p.type) + "</div></div></div>";
+  function placeRow(p, key, note, isDone) {
+    return '<div class="item' + (isDone ? " done" : "") + '" data-id="' + p.id + '">' +
+      '<input type="checkbox" ' + (isDone ? "checked" : "") + ' aria-label="Mark done" data-done="' + key + '">' +
+      '<span class="dot" style="background:' + (COLORS[p.type] || "#555") + '"></span>' +
+      '<div><div class="name">' + esc(p.name) + (p.verify ? '<span class="badge">verify</span>' : "") + ' <span class="dist" data-dist="' + p.id + '"></span></div>' +
+      '<div class="meta">' + esc(note || p.type) + "</div></div></div>";
+  }
+  function renderPlaces() {
+    var hide = $("hideDone").checked, html = "";
+    itin.forEach(function (d) {
+      var rows = "";
+      d.places.forEach(function (pl) {
+        var p = pinByName[pl[0]]; if (!p) return;
+        if (state.region !== "All" && p.region !== state.region) return;
+        var key = p.id + "@" + d.date, isDone = !!done[key];
+        if (hide && isDone) return;
+        rows += placeRow(p, key, pl[1] || p.note, isDone);
       });
+      if (rows) html += '<div class="day">' + esc(fmtDate(d.date) + " · " + d.title) + "</div>" + rows;
     });
+    if ($("showSuggested").checked) {
+      REGION_ORDER.forEach(function (rg) {
+        if (state.region !== "All" && state.region !== rg) return;
+        var rows = "";
+        pins.forEach(function (p) {
+          if (p.region !== rg || visits[p.id]) return;
+          if (hide && done[p.id]) return;
+          rows += placeRow(p, String(p.id), p.note, !!done[p.id]);
+        });
+        if (rows) html += '<div class="day">' + esc("Suggested · " + rg) + "</div>" + rows;
+      });
+    }
     $("list").innerHTML = html || '<div class="note">Nothing to show</div>';
     updateDistances();
   }
 
   function renderRoutes() {
-    var list = routes.filter(visibleRoute).slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+    var rk = function (r) { return routeDay[r.id] != null ? routeDay[r.id] : 99999; };
+    var list = routes.filter(visibleRoute).slice().sort(function (a, b) { return rk(a) - rk(b) || (a.date < b.date ? -1 : a.date > b.date ? 1 : 0); });
+    var lastDay = null;
     var html = '<div class="note">Solid blue is by car, orange dots are walks, dashed blue with a boat is by sea, purple arcs with a plane are flights. Road times are rough, so allow 30–50% more around Manila and Cebu. Boat and flight paths are approximate.</div>';
     list.forEach(function (r) {
-      var sel = state.selRoute === r.id;
+      var sel = state.selRoute === r.id, di = routeDay[r.id] != null ? Math.floor(routeDay[r.id] / 100) : -1;
+      if (di !== lastDay) { lastDay = di; html += '<div class="day">' + esc(di >= 0 ? fmtDate(itin[di].date) + " · " + itin[di].title : "Other") + "</div>"; }
       html += '<div class="item' + (sel ? " sel" : "") + '" data-route="' + r.id + '">' +
         '<span class="rline ' + r.mode + '" style="border-color:' + ROUTE_COLORS[r.mode] + '"></span>' +
         '<div><div class="name">' + esc(r.label) + "</div>" +
@@ -471,7 +504,7 @@
     });
     setLabels();
     drawRoutes();
-    if (state.tab === "places") renderPlaces(shown); else renderRoutes();
+    if (state.tab === "places") renderPlaces(); else renderRoutes();
     if (fit && shown.length) {
       // No animation on the first draw, otherwise it overrides a #map=zoom/lat/lon link.
       map.fitBounds(L.latLngBounds(shown.map(function (p) { return [p.lat, p.lon]; })).pad(0.15), { maxZoom: 13, animate: !firstDraw });
