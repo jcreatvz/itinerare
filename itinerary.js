@@ -3,7 +3,7 @@
 // notes: reminders for that day, shown with a tick box
 window.ITIN = [
  { date: "2027-01-26", title: "Leave Edmonton",
-   places: [], routes: [],
+   places: [], routes: ["air-yeg-mnl"],
    notes: ["Fly out of Edmonton. There is no nonstop flight, so the connections add up to about 18-19 h.",
            "Keep diapers, snacks, a change of clothes and the baby's papers in the carry-on.",
            "Fill in the Philippines eTravel form within 72 h before you land (Jan 25-28). Rules change, so check the official site."] },
@@ -120,7 +120,7 @@ window.ITIN = [
    notes: ["Pack tonight, and save or print the boarding passes. Check the flight time."] },
  { date: "2027-02-26", title: "Fly home",
    places: [["NAIA Airport", "Flight home to Edmonton. Be here 3 h before departure"]],
-   routes: ["man-depart"],
+   routes: ["man-depart", "air-mnl-yeg"],
    notes: ["Leave the stay at least 4 h before the flight, because Manila traffic is slow.",
            "Keep the passports and the baby's papers in one place, and have the flight details ready.",
            "This route starts from the Mall of Asia area, so update it once you choose a Manila stay."] }

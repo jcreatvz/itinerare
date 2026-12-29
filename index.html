@@ -32,6 +32,11 @@
   body { font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); display: flex; flex-direction: column; padding-bottom: env(safe-area-inset-bottom); }
   header { padding: 10px 16px; padding-top: max(10px, env(safe-area-inset-top)); border-bottom: 1px solid var(--line); background: var(--panel); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   header h1 { font-size: 17px; margin: 0; }
+  #siteIcon { width: 32px; height: 32px; border-radius: 8px; object-fit: cover; flex: none; background: var(--line); }
+  .fl { display: block; font-size: 13px; color: var(--muted); margin-top: 10px; }
+  .icon-row { display: flex; gap: 12px; align-items: center; margin-top: 14px; }
+  #sitePrev { width: 56px; height: 56px; border-radius: 12px; object-fit: cover; background: var(--line); }
+  .cutlbl { white-space: nowrap; font-size: 11px; font-weight: 600; color: #7c3aed; background: var(--panel); border: 1px solid #7c3aed66; padding: 1px 7px; border-radius: 10px; transform: translate(-50%, -50%); width: max-content; }
   header .sub { color: var(--muted); font-size: 13px; flex: 1; min-width: 140px; }
   button { font: inherit; color: inherit; }
   .btn { border: 1px solid var(--line); background: transparent; border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 13px; }
@@ -89,8 +94,8 @@
   .me { width: 18px; height: 18px; border-radius: 50%; background: #1a73e8; border: 3px solid #fff; box-shadow: 0 0 0 2px rgba(26,115,232,.35), 0 1px 4px rgba(0,0,0,.5); }
   #toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #1d2a30; color: #fff; padding: 8px 14px; border-radius: 8px; font-size: 13px; z-index: 3000; max-width: 90vw; }
   #toast[hidden] { display: none; }
-  #offlinePanel { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 2500; display: grid; place-items: center; padding: 16px; }
-  #offlinePanel[hidden] { display: none; }
+  #offlinePanel, #siteDlg { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 2500; display: grid; place-items: center; padding: 16px; }
+  #offlinePanel[hidden], #siteDlg[hidden] { display: none; }
   .op { background: var(--panel); color: var(--ink); border-radius: 12px; width: min(520px, 100%); max-height: 90vh; overflow: auto; padding: 16px; }
   .op h2 { margin: 0 0 6px; font-size: 17px; }
   .op p { margin: 4px 0 10px; font-size: 13px; color: var(--muted); }
@@ -110,7 +115,7 @@
   #lightbox img { max-width: 100%; max-height: 72vh; border-radius: 10px; }
   #lightbox .cap { color: #ddd; font-size: 12px; text-align: center; max-width: 520px; }
   #lightbox .cap a { color: #9cc9ff; }
-  .op input[type="password"] { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font: inherit; margin: 4px 0 2px; }
+  .op input[type="password"], .op input[type="text"] { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font: inherit; margin: 4px 0 2px; }
   .cmp { display: flex; flex-direction: row-reverse; align-items: center; gap: 8px; }
   .cmp .hdg { background: #1d2a30; color: #fff; border-radius: 8px; padding: 4px 8px; font-size: 12px; font-weight: 600; white-space: nowrap; }
   .cmp .hdg[hidden] { display: none; }
@@ -152,8 +157,10 @@
 </head>
 <body>
 <header>
-  <h1>Philippines Trip Map</h1>
-  <span class="sub">Jan 26 – Feb 26, 2027</span>
+  <img id="siteIcon" src="icon.svg" alt="" width="32" height="32">
+  <h1 id="siteTitle">Philippines Trip Map</h1>
+  <span class="sub" id="siteSub">Jan 26 – Feb 26, 2027</span>
+  <button class="btn" id="siteEdit" type="button" hidden>Edit header</button>
   <button class="btn" id="themeBtn" type="button" aria-label="Switch day or night mode">Theme</button>
   <button class="btn" id="offlineBtn" type="button">Offline maps</button>
 </header>
@@ -181,6 +188,27 @@
   </button>
 </main>
 
+<div id="siteDlg" hidden>
+  <div class="op" role="dialog" aria-label="Edit header">
+    <h2>Edit header</h2>
+    <p>Saved for everyone. Other phones show it within a few minutes.</p>
+    <label class="fl">Title<input id="siteTitleIn" type="text" maxlength="60" autocomplete="off"></label>
+    <label class="fl">Dates line<input id="siteSubIn" type="text" maxlength="60" autocomplete="off"></label>
+    <div class="icon-row">
+      <img id="sitePrev" src="icon.svg" alt="Icon preview">
+      <div class="op-actions" style="margin:0">
+        <button class="btn" id="siteIconPick" type="button">Choose icon</button>
+        <button class="btn" id="siteIconReset" type="button">Use default icon</button>
+      </div>
+    </div>
+    <input id="siteIconIn" type="file" accept="image/*" hidden>
+    <p id="siteMsg"></p>
+    <div class="op-actions">
+      <button class="btn primary" id="siteSave" type="button">Save</button>
+      <button class="btn" id="siteCancel" type="button">Cancel</button>
+    </div>
+  </div>
+</div>
 <div id="offlinePanel" hidden>
   <div class="op" role="dialog" aria-label="Offline maps">
     <h2>Offline maps</h2>
@@ -281,7 +309,7 @@
   function toast(msg) { var el = $("toast"); el.textContent = msg; el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.hidden = true; }, 5500); }
 
   /* ---------- map ---------- */
-  var APP_VERSION = "2026-12-28h";
+  var APP_VERSION = "2026-12-28i";
   var themePref = "auto";
   try { themePref = localStorage.getItem("ph-theme") || "auto"; } catch (e) {}
   var dark = themePref === "dark" || (themePref === "auto" && !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches));
@@ -412,6 +440,7 @@
       var sel = state.selRoute === r.id;
       if (!show && !sel) return;
       if (sel) L.polyline(r.line, { color: "#fff", weight: 9, opacity: .9, interactive: false }).addTo(routeLayer);
+      if (r.fade) { drawCut(r, sel); return; }
       var ln = L.polyline(r.line, {
         color: ROUTE_COLORS[r.mode], weight: sel ? 6 : (r.mode === "air" ? 3 : 3.5), opacity: sel ? 1 : .7,
         dashArray: ROUTE_DASH[r.mode], lineCap: "round"
@@ -419,6 +448,20 @@
       ln.on("click", function () { selectRoute(r.id, true); });
       if (r.mode === "boat" || r.mode === "air") addModeIcon(r);
     });
+  }
+
+  // Long flights (Edmonton) are drawn as a short dashed line that fades out, as if it leaves the map.
+  function drawCut(r, sel) {
+    var n = r.line.length, seg = 10;
+    for (var k = 0; k < seg; k++) {
+      var a = Math.floor(k * (n - 1) / seg), b = Math.min(n - 1, Math.floor((k + 1) * (n - 1) / seg) + 1);
+      var t = r.fade === "start" ? k / seg : 1 - (k + 1) / seg;   // 0 at the Manila end, 1 at the faded end
+      var ln = L.polyline(r.line.slice(a, b + 1), { color: ROUTE_COLORS.air, weight: sel ? 5 : 3, opacity: Math.max(0.06, 0.95 * Math.pow(1 - t, 1.4)), dashArray: ROUTE_DASH.air, lineCap: "round" }).addTo(routeLayer);
+      ln.on("click", function () { selectRoute(r.id, true); });
+    }
+    addModeIcon(r);
+    var far = r.fade === "start" ? r.line[n - 1] : r.line[0];
+    L.marker(far, { icon: L.divIcon({ className: "", html: '<div class="cutlbl">' + esc(r.cut || "") + "</div>", iconSize: [0, 0] }), interactive: false, keyboard: false }).addTo(routeLayer);
   }
 
   // A plane or boat badge on boat and flight lines, turned to face the direction of travel.
@@ -438,7 +481,7 @@
   }
   function fmtDur(m) { return m < 90 ? m + " min" : Math.floor(m / 60) + " h" + (m % 60 ? " " + (m % 60) + " min" : ""); }
   function routeMeta(r) {
-    var parts = [fmtDate(r.date), r.km + " km"];
+    var parts = [fmtDate(r.date), r.km.toLocaleString("en-US") + " km"];
     parts.push(r.min ? "about " + fmtDur(r.min) + " " + MODE_TEXT[r.mode] : MODE_TEXT[r.mode]);
     return parts.join(" · ");
   }
@@ -1005,10 +1048,91 @@
       $("tokMsg").textContent = (j.permissions && j.permissions.push === false)
         ? "Saved, but this token looks read-only. Create one with Contents: Read and write."
         : "Saved. Photo editing is on until Mar 31, 2027.";
-      loadUser();
+      loadUser(); refreshSiteEdit();
     } catch (e) { $("tokMsg").textContent = e.message || "Could not check the token."; }
   });
-  $("tokClear").addEventListener("click", function () { try { localStorage.removeItem("ph-token"); } catch (e) {} tokStatus(); });
+  $("tokClear").addEventListener("click", function () { try { localStorage.removeItem("ph-token"); } catch (e) {} tokStatus(); refreshSiteEdit(); });
+
+  /* ---------- header title, dates line and icon (edit with the family token) ---------- */
+  var site = { title: "Philippines Trip Map", sub: "Jan 26 – Feb 26, 2027", icon: "", iconData: "" };
+  try { var ss = JSON.parse(localStorage.getItem("ph-site") || "null"); if (ss) for (var sk in ss) site[sk] = ss[sk]; } catch (e) {}
+  function applySite() {
+    $("siteTitle").textContent = site.title; $("siteSub").textContent = site.sub; document.title = site.title;
+    $("siteIcon").src = site.iconData || "icon.svg";
+  }
+  function saveSiteLocal() { try { localStorage.setItem("ph-site", JSON.stringify(site)); } catch (e) {} }
+  function refreshSiteEdit() { $("siteEdit").hidden = !getToken(); }
+  function blobToDataUrl(b) { return new Promise(function (res, rej) { var fr = new FileReader(); fr.onload = function () { res(String(fr.result)); }; fr.onerror = rej; fr.readAsDataURL(b); }); }
+  async function loadSite() {
+    try {
+      var h = { Accept: "application/vnd.github.raw+json" }, t = getToken(); if (t) h.Authorization = "Bearer " + t;
+      var r = await fetch(ghUrl("data/site.json") + "?ref=" + BRANCH + "&_=" + Date.now(), { headers: h, cache: "no-store" });
+      if (!r.ok) return;   // 404 means the header was never edited
+      var j = await r.json(), changed = false;
+      if (j.title && j.title !== site.title) { site.title = j.title; changed = true; }
+      if (typeof j.sub === "string" && j.sub !== site.sub) { site.sub = j.sub; changed = true; }
+      if ((j.icon || "") !== site.icon || (j.icon && !site.iconData)) {
+        site.icon = j.icon || ""; site.iconData = ""; changed = true;
+        if (j.icon) { try { site.iconData = await blobToDataUrl(await (await fetch(rawUrl(j.icon))).blob()); } catch (e) {} }   // kept on the phone so it shows offline
+      }
+      if (changed) { saveSiteLocal(); applySite(); }
+    } catch (e) { /* offline: keep the saved copy */ }
+  }
+  async function updateSiteJson(mutator) {
+    for (var i = 0; i < 4; i++) {
+      var meta = await ghGet("data/site.json"), cur = {};
+      if (meta) { try { cur = JSON.parse(decodeURIComponent(escape(atob(meta.content.replace(/\n/g, ""))))); } catch (e) {} }
+      var before = cur.icon || "";
+      mutator(cur);
+      var r = await ghPut("data/site.json", b64utf8(JSON.stringify(cur, null, 1) + "\n"), "Update header", meta && meta.sha);
+      if (r.ok) return { cur: cur, old: before };
+      if (r.status !== 409 && r.status !== 422) throw new Error(r.status === 401 || r.status === 403 ? "the token was rejected or has expired" : "GitHub " + r.status);
+    }
+    throw new Error("busy, please try again");
+  }
+  function squareIcon(file) {   // centre-cropped 192 px square JPEG; works for photos and SVG files
+    return new Promise(function (res, rej) {
+      var url = URL.createObjectURL(file), im = new Image();
+      im.onload = function () {
+        var w = im.naturalWidth || 192, hgt = im.naturalHeight || 192, s = Math.min(w, hgt), cv = document.createElement("canvas");
+        cv.width = cv.height = 192; var c = cv.getContext("2d"); c.fillStyle = "#fff"; c.fillRect(0, 0, 192, 192);
+        c.drawImage(im, (w - s) / 2, (hgt - s) / 2, s, s, 0, 0, 192, 192);
+        URL.revokeObjectURL(url); cv.toBlob(function (b) { b ? res(b) : rej(new Error("could not read that image")); }, "image/jpeg", 0.88);
+      };
+      im.onerror = function () { URL.revokeObjectURL(url); rej(new Error("could not read that image")); };
+      im.src = url;
+    });
+  }
+  var newIcon = null, resetIcon = false;
+  $("siteEdit").addEventListener("click", function () {
+    $("siteTitleIn").value = site.title; $("siteSubIn").value = site.sub; $("sitePrev").src = site.iconData || "icon.svg";
+    newIcon = null; resetIcon = false; $("siteMsg").textContent = ""; $("siteDlg").hidden = false;
+  });
+  $("siteCancel").addEventListener("click", function () { $("siteDlg").hidden = true; });
+  $("siteIconPick").addEventListener("click", function () { $("siteIconIn").value = ""; $("siteIconIn").click(); });
+  $("siteIconIn").addEventListener("change", async function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    try { newIcon = await squareIcon(f); resetIcon = false; $("sitePrev").src = await blobToDataUrl(newIcon); $("siteMsg").textContent = ""; }
+    catch (e) { $("siteMsg").textContent = "Could not use that image: " + e.message; }
+  });
+  $("siteIconReset").addEventListener("click", function () { newIcon = null; resetIcon = true; $("sitePrev").src = "icon.svg"; });
+  $("siteSave").addEventListener("click", async function () {
+    var title = $("siteTitleIn").value.trim(), sub = $("siteSubIn").value.trim();
+    if (!title) { $("siteMsg").textContent = "The title can't be empty."; return; }
+    if (!getToken()) { $("siteMsg").textContent = "Photo editing is off. Paste the family token in Offline maps first."; return; }
+    $("siteSave").disabled = true; $("siteMsg").textContent = "Saving…";
+    try {
+      var path = null;
+      if (newIcon) { path = "photos/site/icon-" + Date.now() + ".jpg"; var pr = await ghPut(path, await blobToB64(newIcon), "Update header icon"); if (!pr.ok) throw new Error(pr.status === 401 || pr.status === 403 ? "the token was rejected or has expired" : "GitHub " + pr.status); }
+      var out = await updateSiteJson(function (cur) { cur.title = title; cur.sub = sub; if (path) cur.icon = path; else if (resetIcon) cur.icon = ""; });
+      if (out.old && out.old !== (out.cur.icon || "")) { try { await ghDelete(out.old, "Remove old header icon"); } catch (e) {} }
+      site.title = title; site.sub = sub; site.icon = out.cur.icon || "";
+      site.iconData = newIcon ? await blobToDataUrl(newIcon) : (resetIcon ? "" : site.iconData);
+      saveSiteLocal(); applySite(); $("siteDlg").hidden = true; toast("Header saved.");
+    } catch (e) { $("siteMsg").textContent = "Could not save: " + e.message; }
+    $("siteSave").disabled = false;
+  });
+  applySite(); refreshSiteEdit(); loadSite();
 
   /* ---------- offline downloads ---------- */
   var busy = false;
