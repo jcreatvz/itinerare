@@ -445,7 +445,7 @@ window.PINS = [
   "date": "2027-01-28",
   "type": "transport",
   "name": "NAIA Airport",
-  "note": "Jan 28: land 11:45, connect to Cebu. Feb 15: land from Puerto Princesa. Feb 16: Grandpa's 6:50 pm flight, be here by 3 pm. Feb 26: flight home",
+  "note": "Jan 28: land 11:45, connect to Cebu. Feb 15: land from Puerto Princesa. Feb 16: Grandpa's EVA Air flight at 6:50 pm from Terminal 1, be here by 3 pm. Feb 26: flight home",
   "lat": 14.5122467,
   "lon": 121.0219223,
   "verify": false

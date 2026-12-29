@@ -71,6 +71,9 @@ window.LK = {
   whyPps: [
     ["Manila to Coron: flights now go via Clark, since March 2026 (Robert Tramp)", "https://roberttramp.com/guides/how-to-get-to-coron-from-manila"],
     ["Manila to El Nido: direct flights ended (Traveloka)", "https://www.traveloka.com/en-ph/flight/route/Manila-El-Nido-Palawan.MNL.ENI"]],
+  eva: [
+    ["EVA Air at Manila airport: Terminal 1, counters and times (official)", "https://www.evaair.com/en-ph/fly-prepare/at-the-airport/worldwide-airports/?countryCode=MNL"],
+    ["EVA Air check-in information (official)", "https://www.evaair.com/en-gb/fly-prepare/at-the-airport/check-in/check-in-information/default.html"]],
   sia1: [["Your top pick: Meraki loft room with pool access (dates set Feb 3 to 8)", "https://www.airbnb.ca/rooms/621474463342008420?adults=3&infants=1&check_in=2027-02-03&check_out=2027-02-08"]],
   sia2: [["Option B: Spacious Aircon Room (dates set Feb 3 to 8)", "https://www.airbnb.ca/rooms/639342695822065857?adults=3&infants=1&check_in=2027-02-03&check_out=2027-02-08"]],
   coronBoat: [
@@ -118,7 +121,7 @@ window.PIN_LINKS = {
   "El Nido Airport": LK.cebElNido,
   "El Nido Port": LK.corElnidoFerry,
   "Puerto Princesa Airport": LK.elnidoPps.concat(LK.ppsManila).concat(LK.whyPps),
-  "NAIA Airport": LK.ppsManila.slice(0, 2).concat(LK.whyPps.slice(0, 1)),
+  "NAIA Airport": LK.eva.concat(LK.ppsManila.slice(0, 2)).concat(LK.whyPps.slice(0, 1)),
   "Coron Port": LK.corElnidoFerry.concat(LK.coronBoat),
   "Busuanga Airport": LK.cebCoron.concat(LK.whyPps.slice(0, 1)),
   "Lusno Falls": [["Lusno Falls guide (Journeyera)", "https://www.journeyera.com/lusno-falls-cebu/"], ["Lusno Falls, Ronda (Cebu Daily News)", "https://cebudailynews.inquirer.net/?p=369127"], ["Why Mt Sinai and Lusno Falls are worth the drive (Sugbo)", "https://sugbo.ph/?p=121839"]],
