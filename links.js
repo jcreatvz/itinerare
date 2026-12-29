@@ -87,6 +87,11 @@ window.LK = {
     ["Manila to Busuanga (Coron) flights (12Go)", "https://12go.asia/en/travel/manila/busuanga/"],
     ["Manila to Busuanga flights (Kupi)", "https://kupi.com/en/flights/from-manila/to-busuanga"],
     ["AirSWIFT to Busuanga (Trip.com)", "https://ph.trip.com/flights/airline-t6/airswift-airline-flight-to-usu"]],
+  scooter: [
+    ["Rides R Us on Facebook (the page you found; message them for a quote)", "https://www.facebook.com/rides.r.us.2024/"],
+    ["Siargao motorbike rental, example prices and delivery (Klook)", "https://www.klook.com/en-PH/activity/83890-siargao-motorbike-rental/"],
+    ["Motorbike rental with delivery in General Luna (KKday)", "https://www.kkday.com/en-au/product/101391-siargao-motorbike-rental-delivery-within-general-luna-philippines"],
+    ["Getting around Siargao: scooters and tricycles (resort guide)", "https://maridenresort.pages.dev/guides/transportation-guide"]],
   taktak: [
     ["Taktak Falls guide (We Seek Travel)", "https://www.weseektravel.com/taktak-falls-siaragao/"],
     ["Taktak Falls, Siargao's hidden stop (Vismin)", "https://vismin.ph/2026/taktak-falls-siargaos-hidden-stop-in-santa-monica"]],
@@ -142,6 +147,5 @@ window.ROUTE_LINKS = {
   "boat-coron": LK.coronBoat,
   "eln-pps": LK.elnidoPps,
   "air-pps-mnl": LK.ppsManila.concat(LK.whyPps),
-  "ceb-kawasan": LK.kawasanCheck.concat(LK.kawasanInfo),
-  "sia-taktak": LK.taktak
+  "ceb-kawasan": LK.kawasanCheck.concat(LK.kawasanInfo)
 };

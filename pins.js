@@ -236,7 +236,7 @@ window.PINS = [
   "date": "2027-02-07",
   "type": "nature",
   "name": "Sugba Lagoon",
-  "note": "Option B for this day: a long boat tour, 8-9 h door to door. Pick Taktak or Sugba",
+  "note": "Long boat tour, 8-9 h door to door. Swap it for a beach day if the baby is tired",
   "lat": 9.906308,
   "lon": 125.9002932,
   "verify": true
@@ -794,10 +794,10 @@ window.PINS = [
  {
   "id": 74,
   "region": "Siargao",
-  "date": "2027-02-07",
-  "type": "nature",
+  "date": null,
+  "type": "suggested",
   "name": "Taktak Falls",
-  "note": "Only waterfall on the island. Quiet north side, 1-1.5 h each way. Slippery path, small fee. Option A",
+  "note": "Parked for now: 1-1.5 h each way from General Luna, and Kawasan Falls was better",
   "lat": 10.0342625,
   "lon": 126.0434507,
   "verify": false
