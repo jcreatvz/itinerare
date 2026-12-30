@@ -137,7 +137,7 @@ window.PIN_LINKS = {
   "Stay area: Mactan airport hotels": stayLinks("Lapu-Lapu-City--Cebu--Philippines", "Mactan-Cebu International Airport", "2027-02-08", "2027-02-09", "near Cebu airport, Feb 8 to 9"),
   "Stay area: Corong-Corong": stayLinks("Corong-Corong--El-Nido--Palawan--Philippines", "Corong-Corong, El Nido, Palawan", "2027-02-12", "2027-02-15", "Corong-Corong, Feb 12 to 15"),
   "Stay area: Manila, Mall of Asia area": stayLinks("Pasay--Metro-Manila--Philippines", "Mall of Asia, Pasay, Manila", "2027-02-15", "2027-02-20", "near Mall of Asia, Feb 15 to 20"),
-  "Stay area: Coron town": stayLinks("Coron--Palawan--Philippines", "Coron, Palawan", "2027-02-09", "2027-02-12", "Coron, Feb 9 to 12"),
+  "Stay area: Coron town": stayLinks("Coron--Palawan--Philippines", "Coron, Palawan", "2027-02-09", "2027-02-12", "Coron, Feb 9 to 12").concat(stayLinks("Coron--Palawan--Philippines", "Coron, Palawan", "2027-02-08", "2027-02-12", "Coron, Feb 8 to 12 (only if you fly through on Feb 8)")),
   "Kawasan Falls": LK.kawasanCheck.concat(LK.kawasanInfo),
   "Panagsama Beach, Moalboal": LK.sardine,
   "Moalboal White Beach": LK.moalBeaches,
