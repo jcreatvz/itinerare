@@ -55,6 +55,12 @@ window.LK = {
     ["Early departures and connections (In El Nido)", "https://www.inelnido.com/guides/coron-to-el-nido"],
     ["Jomalia schedule 2026 (2GO Bus and Ferries)", "https://2gobusandferries.com/jomalia-el-nido-coron-schedule-2026-updated-sailing-schedule-travel-guide/"],
     ["Ferries Coron to El Nido (12Go)", "https://12go.asia/en/ferry/coron/el-nido/"]],
+  siaCoron: [
+    ["Siargao to Coron flights, a connection through Cebu (Traveloka)", "https://www.traveloka.com/en-au/flight/route/Coron-Palawan-Siargao.USU.IAO"],
+    ["Siargao to Busuanga: no direct flight, at least one stop (Flights.com)", "https://www.flights.com/lp/flights/iao/usu/siargao-to-busuanga"],
+    ["Philippine Airlines, flights from Coron (Busuanga)", "https://flights.philippineairlines.com/en-ph/flights-from-coron-busuanga"],
+    ["How to get to Siargao in 2026: flights and the Manila problem (Suroy)", "https://suroy.ph/how-to-get-to-siargao/"],
+    ["PAL moving Coron and Siargao flights to Clark in March (Philstar)", "https://www.philstar.com/business/2026/02/05/2505737/pal-moving-coron-siargao-flights-clark-march"]],
   cebCoron: [
     ["Direct flights Cebu and Busuanga (Flight Connections)", "https://www.flightconnections.com/flights-from-usu-to-ceb"],
     ["Philippine Airlines, Cebu to Coron (Busuanga)", "https://flights.philippineairlines.com/en/flights-from-cebu-to-coron-busuanga"],
