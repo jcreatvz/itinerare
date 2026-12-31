@@ -911,5 +911,49 @@ window.PINS = [
   "lat": 11.14492,
   "lon": 119.39452,
   "verify": false
+ },
+ {
+  "id": 86,
+  "region": "Cebu",
+  "date": null,
+  "type": "suggested",
+  "name": "Sugbo Mercado",
+  "note": "Weekend night food market at IT Park, dozens of stalls. Thu-Sun evenings, check the days",
+  "lat": 10.3297,
+  "lon": 123.9058,
+  "verify": true
+ },
+ {
+  "id": 87,
+  "region": "Cebu",
+  "date": null,
+  "type": "suggested",
+  "name": "Pungko-pungko sa Fuente",
+  "note": "Classic pungko-pungko: fried snacks with puso rice, sit on low stools. Near Fuente Osmeña Circle",
+  "lat": 10.311,
+  "lon": 123.8935,
+  "verify": true
+ },
+ {
+  "id": 88,
+  "region": "Cebu",
+  "date": null,
+  "type": "suggested",
+  "name": "Carbon Night Market",
+  "note": "Night market beside Carbon Market, busy and lively. Watch bags, keep the baby in a carrier",
+  "lat": 10.293,
+  "lon": 123.899,
+  "verify": true
+ },
+ {
+  "id": 89,
+  "region": "Cebu",
+  "date": null,
+  "type": "suggested",
+  "name": "Way Tugpahay Siomai sa Tisa",
+  "note": "Famous cheap siomai stalls in Tisa, Labangon, busiest late evening",
+  "lat": 10.299,
+  "lon": 123.8745,
+  "verify": true
  }
 ];
