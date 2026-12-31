@@ -129,7 +129,8 @@ function stayLinks(airbnbSlug, bookingName, ci, co, label) {
   ];
 }
 window.PIN_LINKS = {
-  "Stay area: Cebu Business Park": stayLinks("Cebu-Business-Park--Cebu-City--Philippines", "Cebu Business Park, Cebu City", "2027-01-28", "2027-01-30", "Cebu City, Jan 28 to 30"),
+  "Stay area: Cebu Business Park": [["Your Airbnb: Cozy Condo near IT Park (top pick, Jan 28 to 30)", "https://www.airbnb.ca/rooms/1463478510616785902?adults=3&infants=1&check_in=2027-01-28&check_out=2027-01-30"]].concat(stayLinks("Cebu-Business-Park--Cebu-City--Philippines", "Cebu Business Park, Cebu City", "2027-01-28", "2027-01-30", "Cebu City, Jan 28 to 30")),
+  "Treehouse Valentine, Balamban": [["Airbnb: Treehouse Valentine 1", "https://www.airbnb.ca/rooms/1493440268060893355?adults=3&infants=1"]],
   "Stay: Bamboo Bungalow, Moalboal": [["Your Airbnb: Traditional Native Bamboo Bungalow, Guest favourite (dates Jan 30 to 31)", "https://www.airbnb.ca/rooms/1621386230790704532?adults=3&infants=1&check_in=2027-01-30&check_out=2027-01-31"]].concat(stayLinks("Moalboal--Cebu--Philippines", "Moalboal, Cebu", "2027-01-30", "2027-01-31", "Moalboal, Jan 30 to 31")),
   "Stay: Islandview Holiday Villas, Panglao": [["Your Airbnb: Islandview Holiday Villas, garden view (dates set Jan 31 to Feb 3)", "https://www.airbnb.ca/rooms/8431046?adults=3&infants=1&check_in=2027-01-31&check_out=2027-02-03"]].concat(stayLinks("Dumaluan--Panglao--Bohol--Philippines", "Dumaluan, Panglao, Bohol", "2027-01-31", "2027-02-03", "Dumaluan, Panglao, Jan 31 to Feb 3")),
   "Stay: Meraki Loft Room, General Luna": LK.sia1.concat(LK.sia2).concat(stayLinks("General-Luna--Siargao--Philippines", "General Luna, Siargao", "2027-02-03", "2027-02-08", "General Luna, Feb 3 to 8")),
