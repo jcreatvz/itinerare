@@ -302,6 +302,7 @@
 <div id="toast" hidden></div>
 
 <script src="vendor/leaflet.js"></script>
+<script src="vendor/leaflet-rotate.js"></script>
 <script src="vendor/pmtiles.js"></script>
 <script src="vendor/protomaps-leaflet.js"></script>
 <script src="basemap.js"></script>
@@ -364,11 +365,11 @@
   function toast(msg) { var el = $("toast"); el.textContent = msg; el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.hidden = true; }, 5500); }
 
   /* ---------- map ---------- */
-  var APP_VERSION = "2026-12-31b";
+  var APP_VERSION = "2026-12-31c";
   var themePref = "auto";
   try { themePref = localStorage.getItem("ph-theme") || "auto"; } catch (e) {}
   var dark = themePref === "dark" || (themePref === "auto" && !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches));
-  var map = L.map("map", { zoomControl: true, zoomSnap: 0.5, maxZoom: 18, wheelPxPerZoomLevel: 120, wheelDebounceTime: 80 }).setView([11.5, 122.5], 6);
+  var map = L.map("map", { rotate: true, rotateControl: false, touchRotate: false, bearing: 0, zoomControl: true, zoomSnap: 0.5, maxZoom: 18, wheelPxPerZoomLevel: 120, wheelDebounceTime: 80 }).setView([11.5, 122.5], 6);
   map.getContainer().style.background = dark ? "#31353f" : "#80deea";   // same as the street map's water, so region edges blend
   window.phMap = map;   // handy for debugging in the browser console
 
@@ -531,7 +532,7 @@
     var i = Math.max(1, Math.min(n - 2, Math.round(n * (r.mode === "air" ? 0.55 : loop ? 0.2 : 0.5))));
     var rot = r.mode === "air" ? bearing(r.line[i - 1], r.line[i + 1]) : 0;
     var html = '<div class="mk" style="border-color:' + ROUTE_COLORS[r.mode] + '"><div style="transform:rotate(' + rot + 'deg);display:grid">' + ICON_SVG[r.mode] + "</div></div>";
-    var m = L.marker(r.line[i], { icon: L.divIcon({ className: "", html: html, iconSize: [28, 28], iconAnchor: [14, 14] }), keyboard: false, zIndexOffset: 400 });
+    var m = L.marker(r.line[i], { icon: L.divIcon({ className: "", html: html, iconSize: [28, 28], iconAnchor: [14, 14] }), keyboard: false, zIndexOffset: 400, rotateWithView: r.mode === "air" });
     m.on("click", function () { selectRoute(r.id, true); });
     m.addTo(routeLayer);
   }
@@ -821,23 +822,42 @@
   function onLayout() { if (!isMobile()) mainEl.classList.remove("open"); map.invalidateSize(); }
   if (mq.addEventListener) mq.addEventListener("change", onLayout); else mq.addListener(onLayout);
 
-  /* ---------- compass ---------- */
-  var cmp = { on: false, heading: null, dial: null, txt: null, btn: null };
+  /* ---------- compass ----------
+     Tap: the map turns with the phone, so the way you face is up (the needle keeps pointing north).
+     Tap again: back to north up. Uses the phone's own sensor, so it works offline. */
+  var cmp = { on: false, heading: null, target: null, raf: 0, dial: null, txt: null, btn: null };
   var CARD = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+  var canRotate = typeof map.setBearing === "function";
+  function angDiff(a, b) { return ((b - a + 540) % 360) - 180; }   // shortest turn from a to b
+  function showNeedle() {
+    var b = canRotate ? map.getBearing() : -(cmp.heading || 0);   // north sits at this screen angle
+    cmp.dial.style.transform = "rotate(" + b + "deg)";
+  }
   function onOrient(e) {
     var h = null;
     if (typeof e.webkitCompassHeading === "number") h = e.webkitCompassHeading;          // iPhone
     else if ((e.absolute || e.type === "deviceorientationabsolute") && e.alpha != null) h = (360 - e.alpha) % 360;   // Android
     if (h == null || isNaN(h)) return;
-    h = (h + ((screen.orientation && screen.orientation.angle) || 0)) % 360;
-    cmp.heading = h;
-    cmp.dial.style.transform = "rotate(" + (-h) + "deg)";
-    cmp.txt.textContent = CARD[Math.round(h / 45) % 8] + " " + Math.round(h) + "°";
+    h = (h + ((screen.orientation && screen.orientation.angle) || 0) + 360) % 360;
+    cmp.target = h;
+    if (!cmp.raf) cmp.raf = requestAnimationFrame(tick);
+  }
+  function tick() {   // ease toward the sensor so the map turns smoothly instead of jittering
+    cmp.raf = 0;
+    if (!cmp.on || cmp.target == null) return;
+    var cur = cmp.heading == null ? cmp.target : cmp.heading, d = angDiff(cur, cmp.target);
+    cmp.heading = Math.abs(d) < 0.5 ? cmp.target : (cur + d * 0.25 + 360) % 360;
+    if (canRotate && Math.abs(angDiff(map.getBearing(), -cmp.heading)) > 0.4) map.setBearing(-cmp.heading);
+    showNeedle();
+    cmp.txt.textContent = CARD[Math.round(cmp.heading / 45) % 8] + " " + Math.round(cmp.heading) + "°";
+    if (cmp.heading !== cmp.target) cmp.raf = requestAnimationFrame(tick);
   }
   function stopCompass() {
     window.removeEventListener("deviceorientation", onOrient, true);
     window.removeEventListener("deviceorientationabsolute", onOrient, true);
-    cmp.on = false; cmp.heading = null; cmp.txt.hidden = true; cmp.dial.style.transform = ""; cmp.btn.classList.remove("on");
+    cmp.on = false; cmp.heading = cmp.target = null; cmp.txt.hidden = true; cmp.btn.classList.remove("on");
+    if (canRotate) map.setBearing(0);
+    showNeedle();
   }
   async function startCompass() {
     var DO = window.DeviceOrientationEvent;
@@ -848,8 +868,9 @@
     }
     window.addEventListener("deviceorientationabsolute", onOrient, true);
     window.addEventListener("deviceorientation", onOrient, true);
-    cmp.on = true; cmp.txt.hidden = false; cmp.btn.classList.add("on");
-    setTimeout(function () { if (cmp.on && cmp.heading == null) toast("No compass reading yet. Move the phone in a figure eight, or this device has no compass."); }, 3000);
+    cmp.on = true; cmp.txt.textContent = "…"; cmp.txt.hidden = false; cmp.btn.classList.add("on");
+    toast("Map turns with you. Tap the compass again for north up.");
+    setTimeout(function () { if (cmp.on && cmp.heading == null) { stopCompass(); toast("No compass reading. Move the phone in a figure eight and try again, or this device has no compass."); } }, 4000);
   }
   var CmpCtl = L.Control.extend({
     options: { position: "bottomright" },
@@ -859,6 +880,7 @@
       cmp.btn = w.querySelector("button"); cmp.dial = w.querySelector(".dial"); cmp.txt = w.querySelector(".hdg");
       L.DomEvent.disableClickPropagation(w);
       L.DomEvent.on(cmp.btn, "click", function () { if (cmp.on) stopCompass(); else startCompass(); });
+      if (canRotate) map.on("rotate", function () { if (!cmp.on) showNeedle(); });
       return w;
     }
   });
